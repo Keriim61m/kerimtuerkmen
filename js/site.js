@@ -1,0 +1,244 @@
+/* ==========================================================
+   site.js – läuft auf jeder Seite
+   1 Hell/Dunkel   2 Einblenden   3 Tabs   4 Karten neigen
+   5 Rundgang   6 Kopieren   7 Häkchen
+   Andere Skripte nutzen window.KT
+   ========================================================== */
+(() => {
+const $ = (s, el = document) => el.querySelector(s)
+const $$ = (s, el = document) => [...el.querySelectorAll(s)]
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)')
+const fein = matchMedia('(hover: hover) and (pointer: fine)')
+const ms = (name, standard) => { const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)); return Number.isNaN(v) ? standard : v }
+const speicher = {
+  lesen(k) { try { return localStorage.getItem(k) } catch { return null } },
+  schreiben(k, v) { try { localStorage.setItem(k, v) } catch {} }
+}
+// iOS braucht einen Touch-Listener, damit :active greift (transitions.dev 39)
+document.addEventListener('touchstart', () => {}, { passive: true })
+
+/* ---------- 1 Hell/Dunkel ---------- */
+$('#thema')?.addEventListener('click', () => {
+  const dunkel = document.documentElement.classList.toggle('dark')
+  $('#thema').setAttribute('aria-pressed', dunkel)
+  speicher.schreiben('kt.dark', dunkel ? '1' : '0')
+})
+$('#thema')?.setAttribute('aria-pressed', document.documentElement.classList.contains('dark'))
+
+/* ---------- 2 Einblenden beim Scrollen ---------- */
+const beobachter = new IntersectionObserver(eintraege => eintraege.forEach(e => {
+  if (!e.isIntersecting) return
+  e.target.classList.add('is-shown'); beobachter.unobserve(e.target)
+}), { rootMargin: '0px 0px -8% 0px' })
+function einblenden(wurzel = document) {
+  $$('[data-reveal]:not(.is-shown)', wurzel).forEach(el => {
+    if (el.style.getPropertyValue('--i') === '') {
+      const geschwister = [...el.parentElement.children].filter(k => k.hasAttribute('data-reveal'))
+      el.style.setProperty('--i', Math.max(0, geschwister.indexOf(el)))
+    }
+    beobachter.observe(el)
+  })
+}
+
+/* ---------- 3 Tabs mit gleitender Markierung (transitions.dev 16) ---------- */
+function tabs(leiste, beiWechsel) {
+  const pille = leiste.querySelector('.tabs-pille')
+  const knoepfe = $$('[role=tab],[aria-pressed]', leiste).filter(k => k !== pille)
+  const attr = knoepfe[0]?.hasAttribute('aria-selected') ? 'aria-selected' : 'aria-pressed'
+  function setzen(knopf, animiert) {
+    const cs = getComputedStyle(pille)
+    const stil = { transform: `translate(${knopf.offsetLeft - parseFloat(cs.left)}px,${knopf.offsetTop - parseFloat(cs.top)}px)`,
+      width: knopf.offsetWidth + 'px', height: knopf.offsetHeight + 'px' }
+    if (!animiert) {
+      const vorher = pille.style.transition
+      pille.style.transition = 'none'; Object.assign(pille.style, stil); void pille.offsetWidth; pille.style.transition = vorher
+    } else Object.assign(pille.style, stil)
+  }
+  const aktiv = () => knoepfe.find(k => k.getAttribute(attr) === 'true') || knoepfe[0]
+  function waehlen(knopf, animiert = true) {
+    knoepfe.forEach(k => k.setAttribute(attr, k === knopf))
+    setzen(knopf, animiert)
+    beiWechsel?.(knoepfe.indexOf(knopf), knopf)
+  }
+  knoepfe.forEach(k => k.addEventListener('click', () => waehlen(k)))
+  // Pfeiltasten bei echten Tablisten
+  leiste.addEventListener('keydown', e => {
+    if (attr !== 'aria-selected' || !/Arrow(Left|Right)/.test(e.key)) return
+    const i = knoepfe.indexOf(aktiv()), n = knoepfe[(i + (e.key === 'ArrowRight' ? 1 : -1) + knoepfe.length) % knoepfe.length]
+    n.focus(); waehlen(n)
+  })
+  requestAnimationFrame(() => setzen(aktiv(), false))
+  addEventListener('resize', () => setzen(aktiv(), false))
+  document.fonts?.ready.then(() => setzen(aktiv(), false))
+  return { waehlen, neu: () => setzen(aktiv(), false) }
+}
+
+/* ---------- 4 Karten neigen sich zur Maus (transitions.dev 19) ---------- */
+function neigen(karte, max = 8) {
+  if (!fein.matches) return
+  if (!karte.querySelector('.glanz')) karte.insertAdjacentHTML('beforeend', '<span class="glanz" aria-hidden="true"></span>')
+  karte.addEventListener('pointermove', e => {
+    if (ruhig.matches) return
+    const r = karte.getBoundingClientRect()
+    const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
+    karte.classList.add('neigt')
+    karte.style.setProperty('--ry', ((px - .5) * max).toFixed(2) + 'deg')
+    karte.style.setProperty('--rx', ((.5 - py) * max).toFixed(2) + 'deg')
+    karte.style.setProperty('--gx', (px * 100).toFixed(1) + '%')
+    karte.style.setProperty('--gy', (py * 100).toFixed(1) + '%')
+  })
+  karte.addEventListener('pointerleave', () => {
+    karte.classList.remove('neigt'); karte.style.setProperty('--rx', '0deg'); karte.style.setProperty('--ry', '0deg')
+  })
+}
+
+/* ---------- 5 Rundgang: zählt nur Seiten, die wirklich besucht wurden ---------- */
+const SEITEN = ['start', 'projekte', 'kenntnisse', 'werdegang', 'kontakt']
+const NAMEN = { start: 'Startseite', projekte: 'Projekte', kenntnisse: 'Kenntnisse', werdegang: 'Werdegang', kontakt: 'Kontakt' }
+const LINKS = { start: 'index.html', projekte: 'projekte.html', kenntnisse: 'kenntnisse.html', werdegang: 'werdegang.html', kontakt: 'kontakt.html' }
+const hier = document.body.dataset.seite
+const sitzung = { lesen(k) { try { return sessionStorage.getItem(k) } catch { return null } }, schreiben(k, v) { try { sessionStorage.setItem(k, v) } catch {} } }
+let gesehen = new Set((speicher.lesen('kt.rundgang') || '').split(',').filter(s => SEITEN.includes(s)))
+const insel = $('#insel')
+let inselAus = sitzung.lesen('kt.insel') === 'zu', feierZeigen = false, fussSichtbar = false, planSichtbar = false
+function rundgang() {
+  if (SEITEN.includes(hier)) gesehen.add(hier) // Unterseiten wie der 3D-Plan zählen nicht
+  speicher.schreiben('kt.rundgang', [...gesehen].join(','))
+  const anzahl = gesehen.size, alles = anzahl === SEITEN.length
+  $('.fortschritt span')?.style.setProperty('--wert', anzahl / SEITEN.length)
+  $('.fortschritt')?.setAttribute('aria-valuenow', anzahl)
+  const naechste = SEITEN.find(s => !gesehen.has(s))
+  // Block in der Fusszeile
+  const box = $('.rundgang')
+  if (box) {
+    $$('.schritte-rg a', box).forEach(a => a.classList.toggle('gesehen', gesehen.has(a.dataset.seite)))
+    $('#rg-zahl', box).textContent = anzahl
+    if (naechste) { $('.naechste', box).href = LINKS[naechste]; $('.naechste span', box).textContent = 'Weiter zu ' + NAMEN[naechste] }
+    box.classList.toggle('alles', alles)
+    $('#rg-text', box).textContent = alles ? 'Du hast alle fünf Seiten gesehen. Danke fürs Reinschauen!' : 'Jede Seite, die du öffnest, wird hier abgehakt.'
+    if (alles) haken($('.fertig .haken', box))
+  }
+  // Schwebende Leiste
+  if (insel) {
+    insel.style.setProperty('--rw', anzahl / SEITEN.length * 100)
+    $('.insel-zahl', insel).textContent = `${anzahl} von ${SEITEN.length}`
+    if (naechste) { $('.insel-weiter', insel).href = LINKS[naechste]; $('.insel-weiter span', insel).textContent = 'Weiter zu ' + NAMEN[naechste] }
+    insel.classList.toggle('alles', alles)
+  }
+  // Abschluss feiern, aber nur einmal
+  if (alles && speicher.lesen('kt.gefeiert') !== '1') {
+    speicher.schreiben('kt.gefeiert', '1'); feierZeigen = true
+    setTimeout(() => { konfetti(); haken($('.insel-fertig .haken')) }, 400)
+    setTimeout(() => { feierZeigen = false; inselPruefen() }, 6000)
+  }
+  inselPruefen()
+}
+function inselPruefen() {
+  if (!insel) return
+  const alles = gesehen.size === SEITEN.length
+  const zeigen = feierZeigen || (!alles && !inselAus && !fussSichtbar && !planSichtbar && scrollY > innerHeight * .45)
+  insel.hidden = !zeigen
+}
+addEventListener('scroll', inselPruefen, { passive: true })
+if ($('.rundgang')) new IntersectionObserver(e => { fussSichtbar = e[0].isIntersecting; inselPruefen() }).observe($('.rundgang'))
+for (const el of $$('#haus,#reise')) new IntersectionObserver(e => { planSichtbar = e[0].isIntersecting; inselPruefen() }).observe(el)
+const kopfMessen = () => document.documentElement.style.setProperty('--kopfhoehe', ($('.kopfzeile')?.offsetHeight || 68) + 'px')
+kopfMessen(); addEventListener('resize', kopfMessen)
+$('.insel-zu')?.addEventListener('click', () => { inselAus = true; feierZeigen = false; sitzung.schreiben('kt.insel', 'zu'); inselPruefen() })
+$('.zurueck')?.addEventListener('click', () => {
+  gesehen = new Set(); speicher.schreiben('kt.gefeiert', '0'); inselAus = false; sitzung.schreiben('kt.insel', ''); rundgang()
+})
+
+/* ---------- Konfetti: 8 Sekunden, dann verblasst es ---------- */
+function konfetti() {
+  if (ruhig.matches) return
+  const leinwand = document.createElement('canvas'); leinwand.className = 'konfetti'; leinwand.setAttribute('aria-hidden', 'true')
+  document.body.append(leinwand)
+  const ctx = leinwand.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1)
+  const groesse = () => { leinwand.width = innerWidth * dpr; leinwand.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0) }
+  groesse(); addEventListener('resize', groesse)
+  const farben = ['#5241cd', '#7d57ea', '#43bcff', '#64ffd1', '#ffce78', '#ff7eb6', '#ffffff']
+  const teile = []
+  function salve(anzahl, x, y, winkel, streuung, tempo) {
+    for (let i = 0; i < anzahl; i++) {
+      const w = winkel + (Math.random() - .5) * streuung, v = tempo * (.55 + Math.random() * .6)
+      teile.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, g: .32 + Math.random() * .12, dreh: Math.random() * 6, dv: (Math.random() - .5) * .3,
+        wackel: Math.random() * 6, b: 7 + Math.random() * 6, h: 4 + Math.random() * 5, rund: Math.random() < .25, farbe: farben[i % farben.length] })
+    }
+  }
+  const W = innerWidth, Hh = innerHeight
+  salve(110, -10, Hh * .9, -Math.PI / 3.2, .9, 22); salve(110, W + 10, Hh * .9, -Math.PI + Math.PI / 3.2, .9, 22)
+  setTimeout(() => { for (let i = 0; i < 120; i++) teile.push({ x: Math.random() * W, y: -20 - Math.random() * 200, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 2, g: .05, dreh: Math.random() * 6, dv: (Math.random() - .5) * .2, wackel: Math.random() * 6, b: 7 + Math.random() * 5, h: 4 + Math.random() * 4, rund: Math.random() < .25, farbe: farben[i % farben.length] }) }, 900)
+  const start = performance.now(); let vorher = start
+  function bild(jetzt) {
+    const t = jetzt - start, dt = Math.min(2.5, (jetzt - vorher) / 16.7); vorher = jetzt
+    ctx.clearRect(0, 0, innerWidth, innerHeight)
+    ctx.globalAlpha = t < 5500 ? 1 : Math.max(0, 1 - (t - 5500) / 2500)
+    for (const p of teile) {
+      p.vx *= .992 ** dt; p.vy = Math.min(p.vy + p.g * dt, 7); p.x += (p.vx + Math.sin(p.wackel += .08 * dt) * .8) * dt; p.y += p.vy * dt; p.dreh += p.dv * dt
+      if (p.y > innerHeight + 30) continue
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.dreh); ctx.fillStyle = p.farbe
+      if (p.rund) { ctx.beginPath(); ctx.arc(0, 0, p.h / 1.6, 0, 7); ctx.fill() } else { ctx.scale(1, Math.cos(p.wackel)); ctx.fillRect(-p.b / 2, -p.h / 2, p.b, p.h) }
+      ctx.restore()
+    }
+    if (t < 8000) requestAnimationFrame(bild); else { removeEventListener('resize', groesse); leinwand.remove() }
+  }
+  requestAnimationFrame(bild)
+}
+
+/* ---------- 6 Kopieren (transitions.dev 53) ---------- */
+function kopieren(box) {
+  const knopf = $('.kopier-btn', box), tipp = $('.tipp', box), text = $('span', tipp), wert = $('code', box).dataset.wert
+  const ctx = document.createElement('canvas').getContext('2d')
+  let tauschT, zurueckT, schliessT
+  const breite = t => { const cs = getComputedStyle(text); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; return Math.ceil(ctx.measureText(t).width) + 24 }
+  const zeigen = an => tipp.dataset.state = an ? 'open' : 'closed'
+  function beschriften(t) {
+    tipp.style.setProperty('--tip-w', breite(t) + 'px'); text.classList.add('tausch'); clearTimeout(tauschT)
+    tauschT = setTimeout(() => { text.textContent = t; text.classList.remove('tausch') }, ms('--copy-text', 180))
+  }
+  tipp.style.setProperty('--tip-w', breite(text.textContent) + 'px')
+  knopf.addEventListener('pointerenter', () => { clearTimeout(schliessT); zeigen(true) })
+  knopf.addEventListener('pointerleave', () => { if (box.dataset.state !== 'kopiert') zeigen(false) })
+  knopf.addEventListener('focus', () => zeigen(true)); knopf.addEventListener('blur', () => box.dataset.state !== 'kopiert' && zeigen(false))
+  knopf.addEventListener('click', async () => {
+    let ok = true
+    try { await navigator.clipboard.writeText(wert) } catch { ok = false }
+    box.dataset.state = ok ? 'kopiert' : ''; zeigen(true); beschriften(ok ? 'Kopiert' : 'Bitte von Hand kopieren')
+    clearTimeout(zurueckT)
+    zurueckT = setTimeout(() => {
+      box.dataset.state = ''; beschriften('Link kopieren')
+      schliessT = setTimeout(() => { if (!knopf.matches(':hover,:focus-visible')) zeigen(false) }, 600)
+    }, ms('--copy-revert', 1500))
+  })
+}
+
+/* ---------- 7 Häkchen abspielen (transitions.dev 10) ---------- */
+function haken(el) { if (!el) return; el.dataset.state = 'aus'; void el.offsetWidth; el.dataset.state = 'in' }
+
+/* ---------- Titel in Wörter teilen, damit sie einzeln einblenden ---------- */
+function woerter(titel) {
+  let n = 0
+  const teile = knoten => [...knoten.childNodes].forEach(k => {
+    if (k.nodeType === 3) {
+      const frag = document.createDocumentFragment()
+      k.textContent.split(/(\s+)/).forEach(t => {
+        if (!t) return
+        if (/^\s+$/.test(t)) frag.append(t)
+        else { const s = document.createElement('span'); s.className = 'wort'; s.style.setProperty('--w', n++); s.textContent = t; frag.append(s) }
+      })
+      k.replaceWith(frag)
+    } else if (k.nodeType === 1) teile(k)
+  })
+  teile(titel); titel.classList.add('woerter')
+}
+$$('h1[data-reveal],h2[data-reveal]').forEach(woerter)
+
+/* ---------- Start ---------- */
+document.documentElement.classList.add('js')
+einblenden()
+$$('[data-neigen]').forEach(k => neigen(k))
+$$('.kopieren').forEach(kopieren)
+rundgang()
+window.KT = { $, $$, ruhig, tabs, neigen, einblenden, haken, ms, konfetti }
+})()
