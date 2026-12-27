@@ -63,4 +63,24 @@ if (trailer) {
   }, { threshold: .2 }).observe(trailer)
 }
 
+/* ---------- 4 Support-Gespräch: Problem antippen, Kerim antwortet ---------- */
+const hilfe = $('#hilfe')
+if (hilfe) {
+  const FAELLE = [
+    ['Mein WLAN ist so langsam!', 'Nur bei dir oder bei allen? Nur bei dir schaue ich mir das Gerät an, bei allen den Router.'],
+    ['Der Drucker druckt einfach nicht.', 'Der Klassiker. Zuerst schaue ich in die Warteschlange, oft hängt dort ein alter Auftrag. Danach prüfe ich Verbindung und Treiber.'],
+    ['Ich habe mein Passwort vergessen …', 'Kein Stress. Ich prüfe kurz, ob du es wirklich bist, und setze es zurück. Das neue wählst nur du.'],
+    ['Mein Laptop ist mega langsam.', 'Ehrliche Frage: Wann hast du ihn zuletzt neu gestartet? Wenn das nicht hilft, schaue ich, was im Hintergrund alles läuft.']]
+  const frage = $('.h-frage', hilfe), antwort = $('.h-antwort p', hilfe), knoepfe = $$('.h-wahl button', hilfe)
+  const neu = el => { el.classList.remove('neu'); void el.offsetWidth; el.classList.add('neu') }
+  let warten = 0
+  knoepfe.forEach((b, i) => b.addEventListener('click', () => {
+    clearTimeout(warten)
+    knoepfe.forEach(k => k.setAttribute('aria-pressed', k === b))
+    frage.textContent = FAELLE[i][0]; neu(frage)
+    antwort.innerHTML = '<span class="h-tippt" aria-hidden="true"><i></i><i></i><i></i></span>'
+    warten = setTimeout(() => { antwort.textContent = FAELLE[i][1]; neu(antwort) }, ruhig.matches ? 0 : 950)
+  }))
+}
+
 })()

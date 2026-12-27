@@ -141,7 +141,7 @@ function inselPruefen() {
 }
 addEventListener('scroll', inselPruefen, { passive: true })
 if ($('.rundgang')) new IntersectionObserver(e => { fussSichtbar = e[0].isIntersecting; inselPruefen() }).observe($('.rundgang'))
-for (const el of $$('#haus,#reise')) new IntersectionObserver(e => { planSichtbar = e[0].isIntersecting; inselPruefen() }).observe(el)
+for (const el of $$('#haus')) new IntersectionObserver(e => { planSichtbar = e[0].isIntersecting; inselPruefen() }).observe(el)
 const kopfMessen = () => document.documentElement.style.setProperty('--kopfhoehe', ($('.kopfzeile')?.offsetHeight || 68) + 'px')
 kopfMessen(); addEventListener('resize', kopfMessen)
 $('.insel-zu')?.addEventListener('click', () => { inselAus = true; feierZeigen = false; sitzung.schreiben('kt.insel', 'zu'); inselPruefen() })
