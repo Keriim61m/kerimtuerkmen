@@ -119,7 +119,7 @@ html.dark .thema .mond{opacity:1;scale:1;filter:none}
 .rundgang .fertig{display:none;align-items:center;gap:12px;font-weight:600;color:var(--fg)}
 .rundgang.alles .fertig{display:flex}.rundgang.alles .naechste{display:none}
 .zurueck{font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;min-height:44px}
-.unten{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:28px;font-size:14px;color:var(--sub)}
+div.unten,footer .unten:not(path){display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:28px;font-size:14px;color:var(--sub)}
 .unten a:hover{color:var(--accent)}
 
 /* ---------- 8 Häkchen (transitions.dev 10, Success check) ---------- */
