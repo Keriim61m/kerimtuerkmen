@@ -3,7 +3,7 @@
    1 Begrüssung   2 IT-Alltag-Tabs
    ========================================================== */
 (() => {
-const { $, $$, ruhig, tabs, neigen, haken, ms } = window.KT
+const { $, $$, ruhig, tabs, ms } = window.KT
 
 /* ---------- 1 Begrüssung wechselt die Sprache (transitions.dev 04) ---------- */
 const hallo = $('#hallo')
@@ -18,21 +18,29 @@ if (hallo && !ruhig.matches) setInterval(() => {
 }, 2800)
 
 /* ---------- 2 IT-Alltag: Berufspraxis oder eigene Projekte ---------- */
-const pfeil = '<svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><g><path class="schaft" d="M3 8h8"/><path class="arm oben" d="M7 4l4 4"/><path class="arm unten" d="M7 12l4-4"/></g></svg>'
+const ticket = (n, t) => `<span style="--n:${n}"><i></i>${t}<em><b>Neu</b><b>Gelöst</b></em></span>`
+const knoten = (x, y, b, t) => `<rect x="${x - b / 2}" y="${y - 15}" width="${b}" height="30" rx="10"/><text x="${x}" y="${y + 5}">${t}</text>`
+const bahnen = ['M130 90L48 34', 'M130 90L212 34', 'M130 90L48 150', 'M130 90L212 150']
 const gruppen = [
-  [['kenntnisse.html#skill0', 'node4.webp', 'Service Desk', 'Störungen aufnehmen, Ursachen eingrenzen und Leute bis zur Lösung begleiten.'],
-   ['projekte.html#rollout', 'node0.webp', 'Windows-11-Rollout', 'Geräte umgestellt und Mitarbeitende direkt am Arbeitsplatz unterstützt.'],
-   ['projekte.html#schulung', 'node2.webp', 'IT-Schulungen', 'IT-Grundlagen für Mitarbeitende bei Brack.Alltron, erklärt am Arbeitsalltag.']],
-  [['projekte.html#projekt0', 'node1.webp', 'Familien-NAS', 'Eine gemeinsame Ablage für die Familie, in Windows als Netzlaufwerk eingebunden.'],
-   ['zuhause.html', 'haus-base.webp', 'Smart Home', 'Apple Home und Home Assistant, die zusammen funktionieren sollen.'],
-   ['projekte.html#projekt2', 'router.svg', 'Heimnetz', 'LAN für feste Geräte und stabiles WLAN bis ins letzte Zimmer.']]]
+  [['f-desk', 'kenntnisse.html#skill0', 'Service Desk', 'Störungen aufnehmen, Ursachen eingrenzen und Leute bis zur Lösung begleiten.',
+    `<span class="f-szene s-tickets">${ticket(0, 'Drucker druckt nicht')}${ticket(1, 'Postfach fehlt')}${ticket(2, 'Monitor bleibt schwarz')}</span>`],
+   ['f-win', 'projekte.html#rollout', 'Windows-11-Rollout', 'Geräte umgestellt und Mitarbeitende direkt am Arbeitsplatz unterstützt.',
+    `<span class="f-szene s-geraete">${[...Array(9)].map((_, n) => `<i style="--n:${n}"></i>`).join('')}</span>`],
+   ['f-schule', 'projekte.html#schulung', 'IT-Schulungen', 'IT-Grundlagen für Mitarbeitende bei Brack.Alltron, erklärt am Arbeitsalltag.',
+    '<span class="f-szene s-tasten"><span><kbd>Win</kbd>+<kbd>P</kbd></span><small>Anzeige umschalten</small></span>']],
+  [['f-haus', 'projekte.html#smarthome', 'Smart Home', 'Apple Home und Home Assistant, die zusammen funktionieren sollen.',
+    '<span class="f-szene s-haus"><img src="img/haus-abend.webp" width="1280" height="803" alt=""></span>'],
+   ['f-nas', 'projekte.html#projekt0', 'Familien-NAS', 'Eine gemeinsame Ablage für die Familie, in Windows als Netzlaufwerk eingebunden.',
+    '<span class="f-szene s-laufwerk"><b>Netzlaufwerk Familie</b><span><i></i>Gemeinsame Dokumente</span><span><i></i>Private Ordner</span></span>'],
+   ['f-netz', 'projekte.html#projekt2', 'Heimnetz', 'LAN für feste Geräte und stabiles WLAN bis ins letzte Zimmer.',
+    `<span class="f-szene s-netz"><svg viewBox="0 0 260 184">${bahnen.map((d, n) => `<path class="bahn" d="${d}"/><path class="puls" pathLength="100" style="animation-delay:${-n * .65}s" d="${d}"/>`).join('')}${knoten(130, 90, 70, 'Router')}${knoten(48, 34, 54, 'NAS')}${knoten(208, 34, 78, 'Apple TV')}${knoten(48, 150, 40, 'PC')}${knoten(208, 150, 70, 'iPhone')}</svg></span>`]]]
 const raster = $('#alltag-karten')
 function karten(i) {
-  raster.innerHTML = gruppen[i].map(([href, bild, titel, text], k) =>
-    `<a class="karte" href="${href}" style="--i:${k}"><figure><img src="img/${bild}" alt=""></figure><div class="text"><h3>${titel}</h3><p>${text}</p><span class="ansehen">Ansehen${pfeil}</span></div></a>`).join('')
-  $$('.karte', raster).forEach(k => neigen(k))
+  raster.innerHTML = gruppen[i].map(([art, href, titel, text, szene], k) =>
+    `<a class="feld ${art}" href="${href}" style="--i:${k}"><span aria-hidden="true">${szene}</span><span class="f-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span><span class="f-text"><h3>${titel}</h3><p>${text}</p></span></a>`).join('')
 }
 if (raster) {
+  karten(0)
   tabs($('#alltag-tabs'), i => {
     raster.classList.add('wechselt')
     setTimeout(() => { karten(i); requestAnimationFrame(() => raster.classList.remove('wechselt')) }, ruhig.matches ? 0 : ms('--duration-quick', 150))

@@ -16,9 +16,9 @@
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/tokens.css?v=1d95d483">
 <link rel="stylesheet" href="css/base.css?v=bbc07879">
-<link rel="stylesheet" href="css/components.css?v=19829d55">
-<link rel="stylesheet" href="css/seiten.css?v=4e2ae1df">
-<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('kt.dark')==='1')document.documentElement.classList.add('dark')}catch{}</script>
+<link rel="stylesheet" href="css/components.css?v=3d9364ca">
+<link rel="stylesheet" href="css/seiten.css?v=722f1d39">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('kt.dark')==='1')document.documentElement.classList.add('dark')}catch{}try{const l=new URLSearchParams(location.search).get('lang');if(l==='en'||l==='de')localStorage.setItem('kt.sprache',l);if((l||localStorage.getItem('kt.sprache'))==='en'){const h=document.documentElement;h.lang='en';h.classList.add('warte-en');setTimeout(()=>h.classList.remove('warte-en'),2500)}}catch{}</script>
 </head>
 <body data-seite="projekte">
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -28,6 +28,7 @@
 <nav class="nav wrap" aria-label="Hauptnavigation">
 <a class="marke" href="index.html"><svg viewBox="0 0 28 26" aria-hidden="true"><path d="M1 2h7v9L17 2h9L15 13l11 11h-9l-9-9v9H1z"/><circle cx="24" cy="13" r="3" opacity=".4"/></svg><span>Kerim Türkmen<small>IT Support &amp; Smart Home</small></span></a>
 <div class="links"><a href="index.html">Startseite</a><a href="projekte.html" aria-current="page">Projekte</a><a href="kenntnisse.html">Kenntnisse</a><a href="werdegang.html">Werdegang</a></div>
+<button class="sprache" id="sprache" type="button" lang="en" aria-label="Switch to English">EN</button>
 <button class="thema" id="thema" aria-label="Dunkles Design"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
 <a class="btn btn--klein" href="kontakt.html">Kontakt</a>
 <a class="btn btn--klein btn--haupt btn--linkedin" href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">LinkedIn<svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><g><path class="schaft" d="M3 8h8"/><path class="arm oben" d="M7 4l4 4"/><path class="arm unten" d="M7 12l4-4"/></g></svg></a>
@@ -68,6 +69,6 @@
 </section>
 <div class="unten"><span>© 2026 Kerim Türkmen, Lenzburg</span><a href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">Kontakt auf LinkedIn ↗</a></div>
 </footer>
-<script src="js/site.js?v=f6086777"></script>
+<script src="js/en.js?v=d48f0ad4"></script><script src="js/site.js?v=313978cb"></script>
 </body>
 </html>

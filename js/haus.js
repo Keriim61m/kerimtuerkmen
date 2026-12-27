@@ -229,7 +229,7 @@ const TAG = [
 const uhr = $('.uhr'), kapitel = $('.kapitel'), auftakt = $('.auftakt'), knopf = $('.nochmal')
 kapitel.innerHTML = TAG.map((k, i) => `<button type="button" data-k="${i}" aria-label="${k.uhr} Uhr: ${k.titel}"><i></i></button>`).join('')
 let film = false, szeneNr = 0, laeuftFilm = false
-const beschrifte = t => { knopf.querySelector('span').textContent = t }
+const beschrifte = t => { knopf.dataset.zustand = t; knopf.querySelector('span').textContent = t } // Zustand separat, weil der Text übersetzt wird
 function filmAus() { film = laeuftFilm = false; uhr.hidden = kapitel.hidden = true; haus.classList.remove('im-film'); beschrifte('Nochmal abspielen') }
 let uhrLauf = 0
 function stelleUhr(text) { // Zeiger laufen sichtbar zur neuen Zeit
@@ -275,7 +275,7 @@ const leiste = tabs($('.modi .tabs'), i => starte(namen[i]))
 knopf.addEventListener('click', () => {
   if (!film) return starte(gewaehlt)
   if (laeuftFilm) { ++lauf; laeuftFilm = false; beschrifte('Weiter'); return }
-  const text = knopf.textContent.trim()
+  const text = knopf.dataset.zustand
   spiele(text === 'Film nochmal' ? 0 : text === 'Nächste Szene' ? szeneNr + 1 : szeneNr)
 })
 $('.film').addEventListener('click', () => spiele(0))

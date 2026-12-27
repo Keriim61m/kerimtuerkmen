@@ -25,6 +25,10 @@
 .thema{position:relative;width:44px;height:44px;border-radius:50%;color:#b86f00;background:var(--flaeche);border:1px solid var(--line);box-shadow:var(--schatten-1);transition:scale var(--press-release) var(--press-ease)}
 .thema:active{scale:var(--press-icon-scale)}
 html.dark .thema{color:#ffd27a}
+/* Sprache wechseln (js/en.js) */
+.sprache{flex:none;width:44px;height:44px;border-radius:50%;font:700 14px Figtree,sans-serif;color:var(--fg);background:var(--flaeche);border:1px solid var(--line);box-shadow:var(--schatten-1);cursor:pointer;transition:scale var(--press-release) var(--press-ease),color 150ms ease}
+.sprache:hover{color:var(--accent)}.sprache:active{scale:var(--press-icon-scale)}
+.warte-en body{visibility:hidden}
 .thema svg{position:absolute;top:50%;left:50%;width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;translate:-50% -50%;
   transition:opacity var(--icon-swap-dur) ease-in-out,scale var(--icon-swap-dur) ease-in-out,filter var(--icon-swap-dur) ease-in-out}
 .thema .mond,html.dark .thema .sonne{opacity:0;scale:.25;filter:blur(var(--blur-small))}
@@ -197,3 +201,22 @@ dialog.fenster.offen::backdrop{opacity:.45}
 
 /* ---------- 12 Konfetti ---------- */
 .konfetti{position:fixed;inset:0;z-index:60;width:100vw;height:100vh;pointer-events:none}
+
+@media (max-width:480px){.nav{gap:4px 7px}.nav .marke small{display:none}.nav .btn--klein{padding:0 14px}}
+@media (max-width:385px){.nav{gap:4px 5px}.nav .marke{font-size:14px;gap:6px}.nav .btn--klein{padding:0 10px;font-size:13px}.sprache,.thema{width:40px;height:40px}}
+
+/* ---------- 12 Belohnung nach dem Rundgang ---------- */
+.belohnung{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgb(12 10 34 / .42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity 280ms ease}
+.belohnung.da{opacity:1}
+.b-karte{width:min(420px,100%);padding:36px 32px 32px;border-radius:36px;text-align:center;background:var(--flaeche);border:1px solid var(--line);box-shadow:0 40px 100px rgb(12 8 50 / .35);scale:.88;translate:0 20px;transition:scale 520ms var(--ease-bounce),translate 520ms var(--ease-smooth-out)}
+.belohnung.da .b-karte{scale:1;translate:0 0}
+.b-ring{display:block;width:132px;height:132px;margin:0 auto 20px;fill:none;stroke-width:9;stroke-linecap:round}
+.b-spur{stroke:var(--mut)}
+.b-teil{stroke:var(--accent);stroke-dasharray:14.500 100;stroke-dashoffset:14.500;opacity:0}
+.belohnung.da .b-teil{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 260ms ease,opacity 60ms ease;transition-delay:calc(250ms + var(--n)*170ms)}
+.b-haken{stroke:var(--ok);stroke-width:10;stroke-linejoin:round;stroke-dasharray:101;stroke-dashoffset:102;opacity:0}
+.belohnung.da .b-haken{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 420ms var(--ease-smooth-out) 1180ms,opacity 60ms ease 1180ms}
+.b-karte h2{font-size:38px}.b-karte p{margin-top:10px;font-size:17px;line-height:1.5}
+.b-karte .aktionen{justify-content:center;margin-top:26px}
+.konfetti{z-index:95!important}
+@media (prefers-reduced-motion:reduce){.belohnung,.belohnung *{transition:none!important}}

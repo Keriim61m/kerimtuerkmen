@@ -127,9 +127,8 @@ function rundgang() {
   }
   // Abschluss feiern, aber nur einmal
   if (alles && speicher.lesen('kt.gefeiert') !== '1') {
-    speicher.schreiben('kt.gefeiert', '1'); feierZeigen = true
-    setTimeout(() => { konfetti(); haken($('.insel-fertig .haken')) }, 400)
-    setTimeout(() => { feierZeigen = false; inselPruefen() }, 6000)
+    speicher.schreiben('kt.gefeiert', '1')
+    setTimeout(() => { belohnung(); konfetti() }, 700)
   }
   inselPruefen()
 }
@@ -148,6 +147,35 @@ $('.insel-zu')?.addEventListener('click', () => { inselAus = true; feierZeigen =
 $('.zurueck')?.addEventListener('click', () => {
   gesehen = new Set(); speicher.schreiben('kt.gefeiert', '0'); inselAus = false; sitzung.schreiben('kt.insel', ''); rundgang()
 })
+
+/* ---------- Belohnung: kurzes Fenster nach der fünften Seite ---------- */
+function belohnung() {
+  const mail = hier === 'kontakt', vorher = document.activeElement
+  const box = document.createElement('div'); box.className = 'belohnung'
+  box.innerHTML = `<div class="b-karte" role="dialog" aria-modal="true" aria-labelledby="b-titel" aria-describedby="b-text">
+    <svg class="b-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="b-spur" cx="60" cy="60" r="50"/>${SEITEN.map((_, i) => `<circle class="b-teil" style="--n:${i}" cx="60" cy="60" r="50" pathLength="100" transform="rotate(${-90 + i * 72} 60 60)"/>`).join('')}<path class="b-haken" pathLength="100" d="M40 62l14 14 27-30"/></svg>
+    <h2 id="b-titel">Geschafft!</h2><p id="b-text">Du hast alle fünf Seiten angeschaut. Danke, dass du dir die Zeit genommen hast.</p>
+    <div class="aktionen"><a class="btn btn--haupt" href="${mail ? 'mailto:kerimtuerkmen@hotmail.com' : 'kontakt.html'}">${mail ? 'E-Mail schreiben' : 'Kontakt aufnehmen'}</a><button type="button" class="btn">Weiter stöbern</button></div></div>`
+  document.body.append(box); void box.offsetWidth; box.classList.add('da')
+  const karte = $('.b-karte', box), zu = $('button', box), fokus = [$('a', box), zu]
+  let uhr = 0
+  const schliessen = () => {
+    clearTimeout(uhr); removeEventListener('keydown', taste); box.classList.remove('da')
+    if (box.contains(document.activeElement)) vorher?.focus?.({ preventScroll: true })
+    setTimeout(() => box.remove(), 320)
+  }
+  const starten = () => { clearTimeout(uhr); uhr = setTimeout(schliessen, 10000) } // schliesst sich von selbst
+  const taste = e => {
+    clearTimeout(uhr)
+    if (e.key === 'Escape') schliessen()
+    if (e.key === 'Tab') { e.preventDefault(); fokus[document.activeElement === fokus[0] ? 1 : 0].focus() }
+  }
+  addEventListener('keydown', taste)
+  zu.addEventListener('click', schliessen); fokus[0].addEventListener('click', schliessen)
+  box.addEventListener('click', e => { if (e.target === box) schliessen() })
+  karte.addEventListener('pointerenter', () => clearTimeout(uhr)); karte.addEventListener('pointerleave', starten)
+  zu.focus({ preventScroll: true }); starten()
+}
 
 /* ---------- Konfetti: 8 Sekunden, dann verblasst es ---------- */
 function konfetti() {
@@ -233,6 +261,15 @@ function woerter(titel) {
   teile(titel); titel.classList.add('woerter')
 }
 $$('h1[data-reveal],h2[data-reveal]').forEach(woerter)
+
+/* ---------- E-Mail-Adresse kopieren (Kontakt) ---------- */
+$('.mail-kopie')?.addEventListener('click', async e => {
+  const b = e.currentTarget
+  let ok = true
+  try { await navigator.clipboard.writeText(b.dataset.mail) } catch { ok = false }
+  b.textContent = ok ? 'Kopiert' : 'Bitte von Hand kopieren'
+  setTimeout(() => { b.textContent = 'Adresse kopieren' }, 1800)
+})
 
 /* ---------- Start ---------- */
 document.documentElement.classList.add('js')
