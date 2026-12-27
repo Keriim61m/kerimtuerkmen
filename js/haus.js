@@ -319,4 +319,10 @@ new ResizeObserver(() => { messen(); malLuft(0, 0) }).observe(szene)
 new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v && !sichtbar) { sichtbar = true; an() } else if (!v) sichtbar = false }).observe(szene)
 messen()
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (!begonnen) { begonnen = true; if (!lauf) ankommen() } } }, { threshold: .2 }).observe(szene)
+/* ---------- Geräteliste: Knopf fährt im Plan zum Gerät ---------- */
+document.querySelectorAll('.g-zeigen').forEach(b => b.addEventListener('click', () => {
+  begonnen = true; haus.classList.add('wach')
+  haus.scrollIntoView({ behavior: ruhig.matches ? 'auto' : 'smooth', block: 'center' })
+  $(`.geraet[data-g="${b.dataset.ziel}"]`).click()
+}))
 })()
