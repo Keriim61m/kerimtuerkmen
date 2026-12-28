@@ -347,6 +347,18 @@ $('.mail-kopie')?.addEventListener('click', async e => {
   setTimeout(() => { b.textContent = 'Adresse kopieren' }, 1800)
 })
 
+/* ---------- Immer die neueste Version zeigen ----------
+   Browser behalten Seiten bis zu 10 Minuten. Passt die Version nicht zu version.txt, wird einmal neu geladen. */
+{
+  const meine = $('meta[name=version]')?.content
+  if (meine && /^https?:$/.test(location.protocol)) fetch('version.txt?' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.text() : '').then(neu => {
+      neu = neu.trim()
+      if (!/^\w{6,12}$/.test(neu) || neu === meine || sitzung.lesen('kt.version') === neu) return
+      sitzung.schreiben('kt.version', neu); sitzung.schreiben('kt.intern', '1'); location.reload()
+    }).catch(() => {})
+}
+
 /* ---------- Start ---------- */
 document.documentElement.classList.add('js')
 einblenden()

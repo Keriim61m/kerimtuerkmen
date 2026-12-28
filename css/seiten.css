@@ -554,3 +554,14 @@ body.app-offen .insel{opacity:0!important;pointer-events:none}
 .k-karte li{display:flex;gap:13px;font-size:17.500px;line-height:1.4;font-weight:600;color:var(--fg)}
 .k-karte li svg{flex:none;width:26px;height:26px;padding:4px;border-radius:50%;background:color-mix(in srgb,var(--ok) 16%,transparent);fill:none;stroke:var(--ok);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:900px){.koennen{grid-template-columns:minmax(0,1fr)}}
+/* «Das kann ich»: weisse Karten mit kleinem 3D-Bild und Häkchenliste.
+   Die Klassen .k-karte/.koennen darüber stammen von der Version davor und dürfen später weg. */
+.praxis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+.praxis article{padding:0 26px 28px;border-radius:26px;background:var(--flaeche);border:1px solid var(--line);box-shadow:var(--schatten-1);scroll-margin-top:110px}
+.praxis article:target{border-color:var(--accent)}
+.praxis img{display:block;width:130px;height:auto;margin:10px 0 2px -12px}
+.praxis p{margin-top:6px;font-size:16px}
+.praxis ul{list-style:none;margin:18px 0 0;padding:18px 0 0;border-top:1px solid var(--line);display:grid;gap:13px}
+.praxis li{display:flex;gap:11px;font-size:16.500px;line-height:1.4;font-weight:550;color:var(--fg)}
+.praxis li svg{flex:none;width:23px;height:23px;padding:3.500px;border-radius:50%;background:color-mix(in srgb,var(--ok) 16%,transparent);fill:none;stroke:var(--ok);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:900px){.praxis{grid-template-columns:minmax(0,1fr)}}
