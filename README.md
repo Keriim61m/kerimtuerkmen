@@ -8,4 +8,4 @@ Persönliche Website von Kerim Türkmen: IT Support & Smart Home.
 - `css/stil.css`: alle Seiten. Eine Schrift, zwei Strichstärken, Abstand statt Kästen, keine Schatten.
 - `css/plan.css`: der 3D-Plan.
 - `js/en.js`: englische Texte. Neuer deutscher Text braucht dort eine Zeile.
-- Das frühere violette Design ist unter dem Git-Tag `design-violett` gesichert.
+- Das frühere violette Design steckt im Verlauf: Commit `c8383e1`.
