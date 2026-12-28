@@ -55,13 +55,13 @@
 @media (prefers-reduced-motion:reduce){.h-chat .neu,.h-tippt i{animation:none}}
 
 /* IT-Alltag */
-.alltag .tabs{display:grid;grid-template-columns:1fr 1fr;width:min(560px,100%);gap:6px;padding:7px;margin-bottom:28px;background:var(--flaeche);border:2px solid color-mix(in srgb,var(--accent) 38%,var(--line));box-shadow:var(--schatten-2)}
-.alltag .tab{display:flex;align-items:center;justify-content:center;gap:11px;min-height:62px;padding-inline:20px;font-size:18px;font-weight:700;color:var(--accent);cursor:pointer}
-.alltag .tab svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.alltag .tab[aria-selected=true],.alltag .tab[aria-selected=true]:hover{color:var(--accent-ink)}
-.alltag .tab[aria-selected=false]{background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.alltag .tab[aria-selected=false]:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent)}
-.alltag .tabs-pille{top:7px;height:calc(100% - 14px);background:var(--accent);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 38%,transparent)}
+/* Zwei schlichte Reiter: Schrift und eine feine Linie, die mitgleitet */
+.alltag .tabs{display:flex;gap:30px;padding:0;margin-bottom:26px;border-radius:0;background:none;border-bottom:1px solid var(--line)}
+.alltag .tab{min-height:46px;padding:0 0 8px;border-radius:0;font:600 19px/1.2 var(--titel);letter-spacing:-.01em;color:var(--sub);cursor:pointer}
+.alltag .tab[aria-selected=true],.alltag .tab:hover{color:var(--fg)}
+.alltag .tabs-pille{top:0;border-radius:0;background:none;box-shadow:none}
+.alltag .tabs-pille::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--fg)}
+
 /* Trailer: lebendige Vorschau, das ganze Feld führt zum 3D-Plan */
 .trailer{position:relative;display:block;height:clamp(430px,58vh,560px);overflow:hidden;border-radius:32px;color:#fff;isolation:isolate;box-shadow:var(--schatten-2);transition:box-shadow 500ms ease,scale 500ms var(--ease-smooth-out)}
 .trailer > *{position:absolute}.trailer .himmel{z-index:-2}
@@ -418,8 +418,6 @@ body.app-offen .insel{opacity:0!important;pointer-events:none}
 .hs-suche input::-webkit-search-cancel-button{filter:invert(1)}
 @media (prefers-reduced-motion:reduce){.schicht[data-schicht=tv].an{animation:none}.himmel i,.gestirn,.kamera{transition:none}}
 @media (prefers-reduced-motion:reduce){.t-haus,.t-haus path,.t-knopf::after{animation:none}}
-@media (max-width:380px){.alltag .tab svg{display:none}}
-@media (max-width:480px){.alltag .tab{padding-inline:8px;gap:8px;font-size:15.5px;min-height:58px}.alltag .tab svg{width:21px;height:21px}}
 
 /* ================= Geräteliste (zuhause.html) ================= */
 .g-gruppe + .g-gruppe{margin-top:44px}
