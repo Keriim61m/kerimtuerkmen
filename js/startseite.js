@@ -1,6 +1,6 @@
 /* ==========================================================
    startseite.js – nur für index.html
-   1 Begrüssung   2 IT-Alltag-Tabs
+   1 Begrüssung   2 Was ich mache
    ========================================================== */
 (() => {
 const { $, $$, ruhig, tabs, ms } = window.KT
@@ -17,7 +17,7 @@ if (hallo && !ruhig.matches) setInterval(() => {
   }, ms('--duration-quick', 150))
 }, 2800)
 
-/* ---------- 2 IT-Alltag: Berufspraxis oder eigene Projekte ---------- */
+/* ---------- 2 Was ich mache: Berufspraxis oder eigene Projekte ---------- */
 const ticket = (n, t) => `<span style="--n:${n}"><i></i>${t}<em><b>Neu</b><b>Gelöst</b></em></span>`
 const knoten = (x, y, b, t) => `<rect x="${x - b / 2}" y="${y - 15}" width="${b}" height="30" rx="10"/><text x="${x}" y="${y + 5}">${t}</text>`
 const bahnen = ['M130 90L48 34', 'M130 90L212 34', 'M130 90L48 150', 'M130 90L212 150']
@@ -26,7 +26,7 @@ const gruppen = [
     `<span class="f-szene s-tickets">${ticket(0, 'Drucker druckt nicht')}${ticket(1, 'Postfach fehlt')}${ticket(2, 'Monitor bleibt schwarz')}</span>`],
    ['f-win', 'projekte.html#rollout', 'Windows-11-Rollout', 'Geräte umgestellt und Mitarbeitende direkt am Arbeitsplatz unterstützt.',
     `<span class="f-szene s-geraete">${[...Array(9)].map((_, n) => `<i style="--n:${n}"></i>`).join('')}</span>`],
-   ['f-schule', 'projekte.html#schulung', 'IT-Schulungen', 'IT-Grundlagen für Mitarbeitende bei Brack.Alltron, erklärt am Arbeitsalltag.',
+   ['f-schule', 'projekte.html#schulung', 'IT-Schulungen', 'IT-Grundlagen für Mitarbeitende, erklärt am Arbeitsalltag.',
     '<span class="f-szene s-tasten"><span><kbd>Win</kbd>+<kbd>P</kbd></span><small>Anzeige umschalten</small></span>']],
   [['f-haus', 'projekte.html#smarthome', 'Smart Home', 'Apple Home und Home Assistant, die zusammen funktionieren sollen.',
     '<span class="f-szene s-haus"><img src="img/haus-abend.webp" width="1280" height="803" alt=""></span>'],

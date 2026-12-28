@@ -98,12 +98,29 @@ const NAMEN = { start: 'Startseite', projekte: 'Projekte', kenntnisse: 'Kenntnis
 const LINKS = { start: 'index.html', projekte: 'projekte.html', kenntnisse: 'kenntnisse.html', werdegang: 'werdegang.html', kontakt: 'kontakt.html' }
 const hier = document.body.dataset.seite
 const sitzung = { lesen(k) { try { return sessionStorage.getItem(k) } catch { return null } }, schreiben(k, v) { try { sessionStorage.setItem(k, v) } catch {} } }
-let gesehen = new Set((speicher.lesen('kt.rundgang') || '').split(',').filter(s => SEITEN.includes(s)))
+/* Jeder neue Besuch beginnt bei null. Neu ist ein Besuch, wenn man die Adresse öffnet,
+   von einer anderen Website kommt oder länger als 30 Minuten weg war. */
+const PAUSE = 30 * 60 * 1000
+try { localStorage.removeItem('kt.rundgang'); localStorage.removeItem('kt.gefeiert') } catch {} // alte, dauerhafte Speicherung
+const zuLange = () => Date.now() - (+sitzung.lesen('kt.zeit') || 0) > PAUSE
+const melde = () => sitzung.schreiben('kt.zeit', Date.now())
+const vergessen = () => ['kt.rundgang', 'kt.gefeiert', 'kt.insel'].forEach(k => sitzung.schreiben(k, ''))
+{
+  const art = performance.getEntriesByType?.('navigation')[0]?.type || 'navigate'
+  const vonHier = sitzung.lesen('kt.intern') === '1' || document.referrer.startsWith(location.origin + '/')
+  if (zuLange() || (art === 'navigate' && !vonHier)) vergessen()
+  sitzung.schreiben('kt.intern', ''); melde()
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href]')
+  if (e.target.closest?.('#sprache') || (a && a.origin === location.origin)) sitzung.schreiben('kt.intern', '1')
+}, true)
+let gesehen = new Set((sitzung.lesen('kt.rundgang') || '').split(',').filter(s => SEITEN.includes(s)))
 const insel = $('#insel')
 let inselAus = sitzung.lesen('kt.insel') === 'zu', feierZeigen = false, fussSichtbar = false, planSichtbar = false
 function rundgang() {
   if (SEITEN.includes(hier)) gesehen.add(hier) // Unterseiten wie der 3D-Plan zählen nicht
-  speicher.schreiben('kt.rundgang', [...gesehen].join(','))
+  sitzung.schreiben('kt.rundgang', [...gesehen].join(','))
   const anzahl = gesehen.size, alles = anzahl === SEITEN.length
   $('.fortschritt span')?.style.setProperty('--wert', anzahl / SEITEN.length)
   $('.fortschritt')?.setAttribute('aria-valuenow', anzahl)
@@ -125,9 +142,9 @@ function rundgang() {
     if (naechste) { $('.insel-weiter', insel).href = LINKS[naechste]; $('.insel-weiter span', insel).textContent = 'Weiter zu ' + NAMEN[naechste] }
     insel.classList.toggle('alles', alles)
   }
-  // Abschluss feiern, aber nur einmal
-  if (alles && speicher.lesen('kt.gefeiert') !== '1') {
-    speicher.schreiben('kt.gefeiert', '1')
+  // Abschluss feiern, einmal pro Besuch
+  if (alles && sitzung.lesen('kt.gefeiert') !== '1') {
+    sitzung.schreiben('kt.gefeiert', '1')
     setTimeout(() => { belohnung(); konfetti() }, 700)
   }
   inselPruefen()
@@ -144,8 +161,11 @@ for (const el of $$('#haus')) new IntersectionObserver(e => { planSichtbar = e[0
 const kopfMessen = () => document.documentElement.style.setProperty('--kopfhoehe', ($('.kopfzeile')?.offsetHeight || 68) + 'px')
 kopfMessen(); addEventListener('resize', kopfMessen)
 $('.insel-zu')?.addEventListener('click', () => { inselAus = true; feierZeigen = false; sitzung.schreiben('kt.insel', 'zu'); inselPruefen() })
-$('.zurueck')?.addEventListener('click', () => {
-  gesehen = new Set(); speicher.schreiben('kt.gefeiert', '0'); inselAus = false; sitzung.schreiben('kt.insel', ''); rundgang()
+// Tab blieb offen und wird nach langer Pause wieder angeschaut (häufig auf dem Handy)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return melde()
+  if (zuLange()) { vergessen(); gesehen = new Set(); inselAus = false; rundgang() }
+  melde()
 })
 
 /* ---------- Belohnung: kurzes Fenster nach der fünften Seite ---------- */
@@ -261,6 +281,62 @@ function woerter(titel) {
   teile(titel); titel.classList.add('woerter')
 }
 $$('h1[data-reveal],h2[data-reveal]').forEach(woerter)
+
+/* ---------- Menü: Glas-Linse antippen, halten und auf eine andere Seite ziehen ---------- */
+{
+  const leiste = $('.links')
+  if (leiste) {
+    const ziele = $$('a', leiste), hierLink = $('a[aria-current]', leiste)
+    const linse = document.createElement('span'); linse.className = 'linse'; linse.setAttribute('aria-hidden', 'true'); leiste.append(linse); leiste.classList.add('mit-linse')
+    let griff = null, unter = null, sperre = false
+    const setze = (x, breite) => { linse.style.width = breite + 'px'; linse.style.transform = `translateX(${x}px)` }
+    const auf = a => { if (a) setze(a.offsetLeft, a.offsetWidth) }
+    const markiere = a => { unter = a; ziele.forEach(z => z.classList.toggle('unter', z === a)) }
+    const ruhe = animiert => {
+      if (!animiert) linse.style.transition = 'none'
+      markiere(null); auf(hierLink); linse.classList.toggle('da', !!hierLink)
+      if (!animiert) { void linse.offsetWidth; linse.style.transition = '' }
+    }
+    ruhe(false); document.fonts?.ready.then(() => { if (!griff) ruhe(false) }); addEventListener('resize', () => ruhe(false))
+    addEventListener('pageshow', e => { if (e.persisted) { sperre = false; ruhe(false) } }) // zurück im Browser
+    leiste.addEventListener('dragstart', e => e.preventDefault())
+    leiste.addEventListener('contextmenu', e => { if (griff) e.preventDefault() })          // langes Drücken auf dem Handy
+    leiste.addEventListener('pointerdown', e => {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || sperre) return
+      const a = e.target.closest('a'); if (!a) return
+      griff = { id: e.pointerId, x0: e.clientX, gezogen: false, start: a, v: e.clientX }
+      if (!linse.classList.contains('da')) { linse.style.transition = 'none'; auf(a); void linse.offsetWidth; linse.style.transition = ''; linse.classList.add('da') }
+      auf(a); markiere(a); linse.classList.add('gehalten')
+    })
+    addEventListener('pointermove', e => {
+      if (!griff || e.pointerId !== griff.id) return
+      if (!griff.gezogen) {
+        if (Math.abs(e.clientX - griff.x0) < 6) return
+        griff.gezogen = true; leiste.setPointerCapture?.(griff.id); leiste.classList.add('am-ziehen'); linse.classList.add('zieht')
+      }
+      const r = leiste.getBoundingClientRect(), x = e.clientX - r.left - leiste.clientLeft
+      const nah = ziele.reduce((a, b) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - x) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - x) ? b : a)
+      const letzte = ziele[ziele.length - 1], b = nah.offsetWidth
+      const links = Math.max(ziele[0].offsetLeft, Math.min(letzte.offsetLeft + letzte.offsetWidth - b, x - b / 2))
+      const zug = ruhig.matches ? 0 : Math.min(.16, Math.abs(e.clientX - griff.v) / 90); griff.v = e.clientX // dehnt sich beim schnellen Ziehen
+      linse.style.width = b + 'px'; linse.style.transform = `translateX(${links}px) scale(${1 + zug},${1 - zug * .6})`
+      if (nah !== unter) { markiere(nah); navigator.vibrate?.(8) }
+    })
+    const ende = (e, abbruch) => {
+      if (!griff || e.pointerId !== griff.id) return
+      const g = griff, ziel = unter; griff = null
+      leiste.classList.remove('am-ziehen'); linse.classList.remove('gehalten', 'zieht')
+      if (abbruch) return ruhe(true)
+      if (!g.gezogen) { if (e.target.closest?.('a') !== g.start) ruhe(true); return } // normaler Klick: der Link übernimmt
+      const stopp = c => { c.preventDefault(); c.stopPropagation() }
+      leiste.addEventListener('click', stopp, { capture: true, once: true }); setTimeout(() => leiste.removeEventListener('click', stopp, true), 60)
+      if (!ziel || ziel === hierLink) return ruhe(true)
+      auf(ziel); sperre = true; sitzung.schreiben('kt.intern', '1')
+      setTimeout(() => { location.href = ziel.href }, ruhig.matches ? 0 : 260)
+    }
+    addEventListener('pointerup', e => ende(e, false)); addEventListener('pointercancel', e => ende(e, true))
+  }
+}
 
 /* ---------- E-Mail-Adresse kopieren (Kontakt) ---------- */
 $('.mail-kopie')?.addEventListener('click', async e => {

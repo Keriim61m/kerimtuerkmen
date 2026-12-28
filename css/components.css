@@ -220,3 +220,22 @@ dialog.fenster.offen::backdrop{opacity:.45}
 .b-karte .aktionen{justify-content:center;margin-top:26px}
 .konfetti{z-index:95!important}
 @media (prefers-reduced-motion:reduce){.belohnung,.belohnung *{transition:none!important}}
+
+/* ---------- 13 Menü mit verschiebbarer Glas-Linse (site.js) ---------- */
+.links{position:relative}
+.js .links.mit-linse{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:visible}
+.links.mit-linse a{position:relative;z-index:1;-webkit-user-drag:none;-webkit-touch-callout:none}
+.links.mit-linse a[aria-current]{background:none}
+.links.mit-linse a.unter{color:var(--accent)}
+.linse{position:absolute;z-index:2;left:0;top:4px;height:calc(100% - 8px);width:0;border-radius:999px;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,transparent),color-mix(in srgb,var(--accent) 15%,transparent));
+  border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);
+  box-shadow:inset 0 1.500px 1px rgb(255 255 255 / .75),inset 0 -1px 2px color-mix(in srgb,var(--accent) 22%,transparent),0 2px 8px rgb(20 14 70 / .1);
+  transition:transform 420ms var(--ease-bounce),width 420ms var(--ease-smooth-out),scale 260ms var(--ease-smooth-out),opacity 200ms ease,box-shadow 260ms ease}
+html.dark .linse{box-shadow:inset 0 1.500px 1px rgb(255 255 255 / .22),inset 0 -1px 2px rgb(0 0 0 / .3),0 2px 10px rgb(0 0 0 / .35)}
+.linse.da{opacity:1}
+.linse.gehalten{scale:1.1 1.22;box-shadow:inset 0 2px 1px rgb(255 255 255 / .85),inset 0 -2px 4px color-mix(in srgb,var(--accent) 30%,transparent),0 10px 26px rgb(30 20 110 / .24)}
+html.dark .linse.gehalten{box-shadow:inset 0 2px 1px rgb(255 255 255 / .35),inset 0 -2px 4px rgb(0 0 0 / .3),0 10px 26px rgb(0 0 0 / .5)}
+.linse.zieht{transition:scale 160ms ease,opacity 200ms ease,box-shadow 260ms ease,width 220ms ease}
+@media (hover:hover) and (pointer:fine){.links.mit-linse a[aria-current]{cursor:grab}.links.am-ziehen,.links.am-ziehen a{cursor:grabbing!important}}
+@media (prefers-reduced-motion:reduce){.linse{transition:none!important}}
