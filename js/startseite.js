@@ -41,10 +41,23 @@ function karten(i) {
 }
 if (raster) {
   karten(0)
-  tabs($('#alltag-tabs'), i => {
-    raster.classList.add('wechselt')
-    setTimeout(() => { karten(i); requestAnimationFrame(() => raster.classList.remove('wechselt')) }, ruhig.matches ? 0 : ms('--duration-quick', 150))
+  const kopf = $('#alltag-tabs'), satz = $('#alltag-satz')
+  const saetze = ['Ich löse IT-Probleme und helfe Leuten weiter.', 'Meine eigenen Projekte: Smart Home, NAS und Heimnetz.']
+  let lauf = 0
+  const stopp = () => kopf.classList.remove('laeuft')
+  const leiste = tabs(kopf, i => {
+    stopp(); clearTimeout(lauf)
+    raster.style.setProperty('--richtung', i ? 1 : -1); raster.style.minHeight = raster.offsetHeight + 'px'; raster.classList.add('wechselt')
+    lauf = setTimeout(() => { raster.classList.remove('wechselt'); karten(i); satz.textContent = saetze[i]; raster.style.minHeight = '' }, ruhig.matches ? 0 : 340)
   })
+  // Einmal von selbst zu den eigenen Projekten wechseln, damit niemand sie verpasst.
+  // Wer vorher tippt, klickt oder mit der Maus auf den Karten ist, wird nicht gestört.
+  if (!ruhig.matches) {
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); kopf.classList.add('laeuft') } }, { threshold: .45 }).observe(raster)
+    kopf.addEventListener('animationend', e => { if (e.animationName === 'fuellen' && kopf.classList.contains('laeuft')) leiste.waehlen($$('.tab', kopf)[1]) })
+    for (const art of ['pointerdown', 'pointerenter', 'focusin']) raster.addEventListener(art, stopp, { once: true })
+    kopf.addEventListener('keydown', stopp, { once: true })
+  }
 }
 
 /* ---------- 3 Trailer zum 3D-Plan: ein Tag im Zeitraffer ---------- */
