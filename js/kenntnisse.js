@@ -2,7 +2,7 @@
    kenntnisse.js – Support-Tickets auf kenntnisse.html
    ========================================================== */
 (() => {
-const { $, $$, ruhig, tabs } = window.KT
+const { $, $$, ruhig, tabs, haken, ms } = window.KT
 /* ---------- Support-Tickets: Schritt für Schritt gelöst ---------- */
 const faelle = [
   ['Der Drucker druckt nicht mehr.', 'Ist er im Netz erreichbar, und hängt ein Auftrag in der Warteschlange?', 'Warteschlange leeren und dem Drucker im DHCP eine feste IP-Adresse reservieren.', 'Wo man selbst sieht, ob ein Druckauftrag hängt.'],
@@ -11,18 +11,28 @@ const faelle = [
   ['Seit Windows 11 finde ich nichts mehr.', 'Was fehlt im Alltag konkret? Meist geht es um wenige Handgriffe.', 'Startmenü nach links setzen und die wichtigsten Programme anheften.', 'Windows-Taste drücken und lostippen. So findet man jedes Programm.']]
 const liste = $('#faelle'), ticket = $('#ticket')
 if (liste && ticket) {
+  const haekchen = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg>'
   liste.insertAdjacentHTML('beforeend', faelle.map((f, i) =>
-    `<button class="fall-btn" aria-pressed="${i === 0}">«${f[0]}»</button>`).join(''))
+    `<button class="fall-btn" aria-pressed="${i === 0}">«${f[0]}»<i>${haekchen}</i></button>`).join(''))
   const geloest = new Set(), uhren = []
+  const status = $('.t-status', ticket), statusText = $('.t-status span', ticket)
+  function setzeStatus(s, text) {
+    statusText.classList.add('raus')
+    setTimeout(() => { status.dataset.s = s; statusText.textContent = text; statusText.classList.remove('raus') }, ms('--duration-quick', 150))
+  }
   function zeige(n) {
     uhren.forEach(clearTimeout); uhren.length = 0
     const f = faelle[n], schritte = $('ol', ticket), ende = $('.ticket-ende', ticket)
-    schritte.innerHTML = ['Ich prüfe', 'Ich löse', 'Ich gebe weiter'].map((t, i) => `<li><b>${t}</b><p>${f[i + 1]}</p></li>`).join('')
-    ende.classList.remove('da');
+    $('.ticket-nr', ticket).textContent = `Fall ${n + 1} von ${faelle.length}`
+    $('h3', ticket).textContent = `«${f[0]}»`
+    schritte.innerHTML = ['Ich prüfe', 'Ich löse', 'Ich gebe weiter'].map((t, i) => `<li class="glas"><b>${t}</b><p>${f[i + 1]}</p></li>`).join('')
+    schritte.style.setProperty('--linie', 0); ende.classList.remove('da'); $('.haken', ende).dataset.state = 'aus'
+    status.dataset.s = 'offen'; statusText.textContent = 'Offen'
     const takt = ruhig.matches ? 0 : 520
-    $$('li', schritte).forEach((li, i) => uhren.push(setTimeout(() => li.classList.add('da'), takt * (i + 1))))
+    uhren.push(setTimeout(() => setzeStatus('arbeit', 'In Arbeit'), takt * .5))
+    $$('li', schritte).forEach((li, i) => uhren.push(setTimeout(() => { li.classList.add('da'); schritte.style.setProperty('--linie', (i + 1) / 3) }, takt * (i + 1))))
     uhren.push(setTimeout(() => {
-      ende.classList.add('da')
+      setzeStatus('geloest', 'Gelöst'); ende.classList.add('da'); haken($('.haken', ende))
       geloest.add(n); $$('.fall-btn', liste)[n].classList.add('geloest')
       $('#fall-zaehler').textContent = geloest.size === faelle.length ? 'Alle vier Fälle gelöst. Danke fürs Mitmachen!' : `${geloest.size} von ${faelle.length} Fällen gelöst`
     }, takt * 4))

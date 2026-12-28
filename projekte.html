@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kerim Türkmen | Projekte</title>
-<meta name="version" content="2e75d013">
+<meta name="version" content="e3a102ef">
 <meta name="description" content="Windows-11-Rollout, IT-Schulungen und private Projekte mit NAS, Smart Home und Heimnetz.">
 <meta property="og:title" content="Kerim Türkmen | Projekte">
 <meta property="og:description" content="Windows-11-Rollout, IT-Schulungen und private Projekte mit NAS, Smart Home und Heimnetz.">
@@ -14,9 +14,11 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_CH">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/tokens.css?v=15bb2d2f">
-<link rel="stylesheet" href="css/stil.css?v=dea1761d">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css?v=1d95d483">
+<link rel="stylesheet" href="css/base.css?v=bbc07879">
+<link rel="stylesheet" href="css/components.css?v=f82b8abf">
+<link rel="stylesheet" href="css/seiten.css?v=0d04de08">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('kt.dark')==='1')document.documentElement.classList.add('dark')}catch{}try{const l=new URLSearchParams(location.search).get('lang');if(l==='en'||l==='de')localStorage.setItem('kt.sprache',l);if((l||localStorage.getItem('kt.sprache'))==='en'){const h=document.documentElement;h.lang='en';h.classList.add('warte-en');setTimeout(()=>h.classList.remove('warte-en'),2500)}}catch{}</script>
 </head>
 <body data-seite="projekte">
@@ -25,35 +27,37 @@
 <!-- ===== Kopfzeile ===== -->
 <header class="kopfzeile">
 <nav class="nav wrap" aria-label="Hauptnavigation">
-<a class="marke" href="index.html">Kerim Türkmen</a>
+<a class="marke" href="index.html"><svg viewBox="0 0 28 26" aria-hidden="true"><path d="M1 2h7v9L17 2h9L15 13l11 11h-9l-9-9v9H1z"/><circle cx="24" cy="13" r="3" opacity=".4"/></svg><span>Kerim Türkmen<small>IT Support &amp; Smart Home</small></span></a>
 <div class="links"><a href="index.html">Startseite</a><a href="projekte.html" aria-current="page">Projekte</a><a href="kenntnisse.html">Kenntnisse</a><a href="werdegang.html">Werdegang</a></div>
 <button class="sprache" id="sprache" type="button" lang="en" aria-label="Switch to English">EN</button>
-<button class="thema" id="thema" aria-label="Dunkles Design"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="glas-lampe" d="M12 3a6 6 0 0 0-3.800 10.600c.8.7 1.300 1.500 1.300 2.400h5c0-.9.5-1.700 1.300-2.400A6 6 0 0 0 12 3z"/><path d="M9.500 18.500h5M10.500 21h3"/></svg></button>
-<a class="zum-kontakt" href="kontakt.html">Kontakt</a>
+<button class="thema" id="thema" aria-label="Dunkles Design"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+<a class="btn btn--klein" href="kontakt.html">Kontakt</a>
+<a class="btn btn--klein btn--haupt btn--linkedin" href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">LinkedIn<svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><g><path class="schaft" d="M3 8h8"/><path class="arm oben" d="M7 4l4 4"/><path class="arm unten" d="M7 12l4-4"/></g></svg></a>
 </nav>
+<div class="fortschritt" role="progressbar" aria-label="Rundgang durch die Website" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1"><span></span></div>
 </header>
 
 <main id="inhalt" class="wrap">
 
-<div class="seitenkopf"><h1>Projekte</h1><p>Zuerst das, was ich im Beruf gemacht und gelernt habe. Danach das, woran ich zu Hause weiterlerne.</p></div>
+<div class="seitenkopf"><h1 data-reveal>Projekte</h1><p data-reveal>Zuerst das, was ich im Beruf gemacht und gelernt habe. Danach das, woran ich zu Hause weiterlerne.</p></div>
 
 <!-- Berufspraxis: bewusst ohne Firmennamen -->
 <section class="section">
-<div class="kopf"><h2>Das kann ich</h2><p>Im Beruf gemacht und gelernt.</p></div>
-<div class="kann">
-<article id="rollout"><h3>Windows-11-Rollout</h3><ul><li>Geräte auf Windows 11 umstellen</li><li>Mitarbeitende beim Wechsel unterstützen</li><li>Probleme direkt am Arbeitsplatz lösen</li></ul></article>
-<article id="schulung"><h3>IT-Schulungen</h3><ul><li>Schulungen für Mitarbeitende durchführen</li><li>IT-Grundlagen an Beispielen aus dem Arbeitsalltag erklären</li><li>Zeigen, wie häufige Aufgaben einfacher gehen</li></ul></article>
-<article id="support"><h3>Support und Verwaltung</h3><ul><li>Tickets in Matrix42 priorisieren</li><li>Freigegebene Postfächer einrichten</li><li>Geräte mit Intune verwalten</li><li>Mit DHCP-Reservierungen und Printservern arbeiten</li></ul></article>
+<div class="kopf"><h2 data-reveal>Das kann ich</h2><p data-reveal>Im Beruf gemacht und gelernt.</p></div>
+<div class="praxis">
+<article id="rollout" data-reveal><img src="img/node0.webp" width="512" height="512" alt=""><h3>Windows-11-Rollout</h3><p>Eine Umstellung vorbereiten und durchführen.</p><ul><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>Geräte auf Windows 11 umstellen</span></li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>Mitarbeitende beim Wechsel unterstützen</span></li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>Probleme direkt am Arbeitsplatz lösen</span></li></ul></article>
+<article id="schulung" data-reveal><img src="img/node2.webp" width="512" height="512" alt=""><h3>IT-Schulungen</h3><p>IT-Grundlagen verständlich weitergeben.</p><ul><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>Schulungen für Mitarbeitende durchführen</span></li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>IT-Grundlagen an Beispielen aus dem Arbeitsalltag erklären</span></li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>Zeigen, wie häufige Aufgaben einfacher gehen</span></li></ul></article>
+<article id="support" data-reveal><img src="img/node4.webp" width="512" height="512" alt=""><h3>Support und Verwaltung</h3><p>Anfragen lösen und Systeme betreuen.</p><ul><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>Tickets in Matrix42 priorisieren</span></li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>Freigegebene Postfächer einrichten</span></li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>Geräte mit Intune verwalten</span></li><li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.500l3.500 3.500L15.500 6.500"/></svg><span>Mit DHCP-Reservierungen und Printservern arbeiten</span></li></ul></article>
 </div>
 </section>
 
 <!-- Private Projekte -->
-<section class="section voll">
-<div class="kopf"><h2>Private Projekte</h2></div>
-<article class="projekt projekt--gross" id="smarthome"><a href="zuhause.html" aria-label="3D-Plan öffnen"><img src="img/haus-abend.webp" width="1280" height="803" alt="3D-Plan meines Zuhauses mit eingeschaltetem Licht"></a><span class="status">Läuft</span><div class="text"><h3>Mein Smart Home</h3><p>Licht, Lautsprecher und Geräte arbeiten in Apple Home zusammen. Der 3D-Plan zeigt, was wo steht und wie alles verbunden ist, von Sonnenaufgang bis Gute Nacht.</p><ul class="reihe"><li>Apple TV</li><li>HomePod mini</li><li>Govee</li><li>Philips</li><li>IKEA</li></ul><div class="aktionen"><a class="btn" href="zuhause.html">3D-Plan öffnen</a><a class="link" href="zuhause.html#geraete">Geräte ansehen</a></div></div></article>
-<article class="projekt" id="projekt0"><span class="status">Läuft</span><div class="text"><h3>Familien-NAS mit UGREEN</h3><p>Für meine Familie habe ich eine zentrale Dateiablage eingerichtet und über SMB als Netzlaufwerk in Windows eingebunden.</p><p><strong>Als Nächstes:</strong> Zugriffsrechte für gemeinsame Dokumente und private Ordner getrennt verwalten.</p><ul class="reihe"><li>UGREEN NAS</li><li>SMB</li><li>Windows</li></ul></div></article>
-<article class="projekt" id="projekt1"><span class="status test">Im Test</span><div class="text"><h3>Apple Home und Home Assistant</h3><p>Apple Home ist die Zentrale für mein Smart Home. Mit Home Assistant auf dem NAS erweitere ich sie und prüfe, wie sich Matter-Geräte in beiden Systemen nutzen lassen.</p><p><strong>Das Ziel:</strong> Abläufe, die von selbst passieren, ohne dass jemand eine App öffnen muss.</p><ul class="reihe"><li>Apple Home</li><li>Home Assistant</li><li>Docker</li><li>Matter</li></ul></div></article>
-<article class="projekt" id="projekt2"><span class="status plan">Ausbau geplant</span><div class="text"><h3>Heimnetz mit LAN und Mesh-WLAN</h3><p>NAS und Apple TV hängen am Kabel. Für die WLAN-Abdeckung plane ich eine Mesh-Erweiterung.</p><p><strong>Als Nächstes:</strong> In den entfernten Zimmern testen, ob alle Smart-Home-Geräte zuverlässig erreichbar bleiben.</p><ul class="reihe"><li>LAN</li><li>Mesh-WLAN</li></ul></div></article>
+<section class="section">
+<div class="kopf"><h2 data-reveal>Private Projekte</h2></div>
+<article class="projekt projekt--gross" id="smarthome" data-reveal><a class="p-haus" href="zuhause.html" aria-label="3D-Plan öffnen"><img src="img/haus-abend.webp" width="1280" height="803" alt="3D-Plan meines Zuhauses mit eingeschaltetem Licht"></a><div class="text"><span class="status">Läuft</span><h3>Mein Smart Home</h3><p>Licht, Lautsprecher und Geräte arbeiten in Apple Home zusammen. Der 3D-Plan zeigt, was wo steht und wie alles verbunden ist, von Sonnenaufgang bis Gute Nacht.</p><ul class="chips"><li>Apple TV</li><li>HomePod mini</li><li>Govee</li><li>Philips</li><li>IKEA</li></ul><div class="aktionen"><a class="btn btn--haupt" href="zuhause.html">3D-Plan öffnen<svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><g><path class="schaft" d="M3 8h8"/><path class="arm oben" d="M7 4l4 4"/><path class="arm unten" d="M7 12l4-4"/></g></svg></a><a class="btn" href="zuhause.html#geraete">Geräte ansehen</a></div></div></article>
+<article class="projekt" id="projekt0" data-reveal><figure><img src="img/node1.webp" width="512" height="512" alt=""></figure><div class="text"><span class="status ">Läuft</span><h3>Familien-NAS mit UGREEN</h3><p>Für meine Familie habe ich eine zentrale Dateiablage eingerichtet und über SMB als Netzlaufwerk in Windows eingebunden.</p><p><strong>Als Nächstes:</strong> Zugriffsrechte für gemeinsame Dokumente und private Ordner getrennt verwalten.</p><ul class="chips"><li>UGREEN NAS</li><li>SMB</li><li>Windows</li></ul></div></article>
+<article class="projekt" id="projekt1" data-reveal><figure><img src="img/node0.webp" width="512" height="512" alt=""></figure><div class="text"><span class="status test">Im Test</span><h3>Apple Home und Home Assistant</h3><p>Apple Home ist die Zentrale für mein Smart Home. Mit Home Assistant auf dem NAS erweitere ich sie und prüfe, wie sich Matter-Geräte in beiden Systemen nutzen lassen.</p><p><strong>Das Ziel:</strong> Abläufe, die von selbst passieren, ohne dass jemand eine App öffnen muss.</p><ul class="chips"><li>Apple Home</li><li>Home Assistant</li><li>Docker</li><li>Matter</li></ul></div></article>
+<article class="projekt" id="projekt2" data-reveal><figure><img src="img/router.svg" width="512" height="512" alt=""></figure><div class="text"><span class="status plan">Ausbau geplant</span><h3>Heimnetz mit LAN und Mesh-WLAN</h3><p>NAS und Apple TV hängen am Kabel. Für die WLAN-Abdeckung plane ich eine Mesh-Erweiterung.</p><p><strong>Als Nächstes:</strong> In den entfernten Zimmern testen, ob alle Smart-Home-Geräte zuverlässig erreichbar bleiben.</p><ul class="chips"><li>LAN</li><li>Mesh-WLAN</li></ul></div></article>
 </section>
 
 </main>
@@ -62,11 +66,11 @@
 <footer class="fuss wrap">
 <section class="rundgang" aria-labelledby="rg-titel">
 <div><h2 id="rg-titel">Dein Rundgang: <span id="rg-zahl">1</span> von 5</h2><p id="rg-text">Jede Seite, die du öffnest, wird hier abgehakt.</p></div>
-<ol class="schritte-rg"><li><a href="index.html" data-seite="start"><i></i><span>Startseite</span></a></li><li><a href="projekte.html" data-seite="projekte" aria-current="page"><i></i><span>Projekte</span></a></li><li><a href="kenntnisse.html" data-seite="kenntnisse"><i></i><span>Kenntnisse</span></a></li><li><a href="werdegang.html" data-seite="werdegang"><i></i><span>Werdegang</span></a></li><li><a href="kontakt.html" data-seite="kontakt"><i></i><span>Kontakt</span></a></li></ol>
-<div class="weiter"><a class="link naechste" href="projekte.html"><span>Weiter zu Projekte</span></a></div>
+<ol class="schritte-rg"><li><a href="index.html" data-seite="start"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Startseite</span></a></li><li><a href="projekte.html" data-seite="projekte" aria-current="page"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Projekte</span></a></li><li><a href="kenntnisse.html" data-seite="kenntnisse"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Kenntnisse</span></a></li><li><a href="werdegang.html" data-seite="werdegang"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Werdegang</span></a></li><li><a href="kontakt.html" data-seite="kontakt"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Kontakt</span></a></li></ol>
+<div class="weiter"><a class="btn btn--haupt naechste" href="projekte.html"><span>Weiter zu Projekte</span><svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><g><path class="schaft" d="M3 8h8"/><path class="arm oben" d="M7 4l4 4"/><path class="arm unten" d="M7 12l4-4"/></g></svg></a><p class="fertig"><span class="haken"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></span>Alles gesehen.</p></div>
 </section>
-<div class="unten"><span>© 2026 Kerim Türkmen, Lenzburg</span><a href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">LinkedIn</a></div>
+<div class="unten"><span>© 2026 Kerim Türkmen, Lenzburg</span><a href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">Kontakt auf LinkedIn ↗</a></div>
 </footer>
-<script src="js/en.js?v=158a6e93"></script><script src="js/site.js?v=e21fa6ff"></script>
+<script src="js/en.js?v=aa001d67"></script><script src="js/site.js?v=ad642796"></script>
 </body>
 </html>

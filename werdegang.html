@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kerim Türkmen | Werdegang</title>
-<meta name="version" content="2e75d013">
+<meta name="version" content="e3a102ef">
 <meta name="description" content="Von der Lernwerkstatt beim Kanton Aargau bis zu FBS Informatik.">
 <meta property="og:title" content="Kerim Türkmen | Werdegang">
 <meta property="og:description" content="Von der Lernwerkstatt beim Kanton Aargau bis zu FBS Informatik.">
@@ -14,9 +14,11 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_CH">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/tokens.css?v=15bb2d2f">
-<link rel="stylesheet" href="css/stil.css?v=dea1761d">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css?v=1d95d483">
+<link rel="stylesheet" href="css/base.css?v=bbc07879">
+<link rel="stylesheet" href="css/components.css?v=f82b8abf">
+<link rel="stylesheet" href="css/seiten.css?v=0d04de08">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('kt.dark')==='1')document.documentElement.classList.add('dark')}catch{}try{const l=new URLSearchParams(location.search).get('lang');if(l==='en'||l==='de')localStorage.setItem('kt.sprache',l);if((l||localStorage.getItem('kt.sprache'))==='en'){const h=document.documentElement;h.lang='en';h.classList.add('warte-en');setTimeout(()=>h.classList.remove('warte-en'),2500)}}catch{}</script>
 </head>
 <body data-seite="werdegang">
@@ -25,24 +27,26 @@
 <!-- ===== Kopfzeile ===== -->
 <header class="kopfzeile">
 <nav class="nav wrap" aria-label="Hauptnavigation">
-<a class="marke" href="index.html">Kerim Türkmen</a>
+<a class="marke" href="index.html"><svg viewBox="0 0 28 26" aria-hidden="true"><path d="M1 2h7v9L17 2h9L15 13l11 11h-9l-9-9v9H1z"/><circle cx="24" cy="13" r="3" opacity=".4"/></svg><span>Kerim Türkmen<small>IT Support &amp; Smart Home</small></span></a>
 <div class="links"><a href="index.html">Startseite</a><a href="projekte.html">Projekte</a><a href="kenntnisse.html">Kenntnisse</a><a href="werdegang.html" aria-current="page">Werdegang</a></div>
 <button class="sprache" id="sprache" type="button" lang="en" aria-label="Switch to English">EN</button>
-<button class="thema" id="thema" aria-label="Dunkles Design"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="glas-lampe" d="M12 3a6 6 0 0 0-3.800 10.600c.8.7 1.300 1.500 1.300 2.400h5c0-.9.5-1.700 1.300-2.400A6 6 0 0 0 12 3z"/><path d="M9.500 18.500h5M10.500 21h3"/></svg></button>
-<a class="zum-kontakt" href="kontakt.html">Kontakt</a>
+<button class="thema" id="thema" aria-label="Dunkles Design"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+<a class="btn btn--klein" href="kontakt.html">Kontakt</a>
+<a class="btn btn--klein btn--haupt btn--linkedin" href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">LinkedIn<svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><g><path class="schaft" d="M3 8h8"/><path class="arm oben" d="M7 4l4 4"/><path class="arm unten" d="M7 12l4-4"/></g></svg></a>
 </nav>
+<div class="fortschritt" role="progressbar" aria-label="Rundgang durch die Website" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1"><span></span></div>
 </header>
 
 <main id="inhalt" class="wrap">
 
-<div class="seitenkopf"><h1>Mein Werdegang</h1><p>Von der Lernwerkstatt bis zu FBS Informatik. Das Neueste steht zuoberst.</p></div>
+<div class="seitenkopf"><h1 data-reveal>Mein Werdegang</h1><p data-reveal>Von der Lernwerkstatt bis zu FBS Informatik. Das Neueste steht zuoberst.</p></div>
 <section class="stationen" aria-label="Stationen">
 <ol id="stationen">
-<li class="heute"><time><span>Seit Dez. 2026</span></time><div><h3>FBS Informatik</h3><small>IT Support Engineer</small><p>Ich nehme Störungen auf, grenze Ursachen ein und begleite Anwenderinnen und Anwender bis zur Lösung.</p></div></li>
-<li><time>Sept. – Nov. 2026</time><div><h3>Digitec Galaxus</h3><small>Wohlen, befristeter Einsatz</small><p>Nach dem EFZ arbeitete ich für einen befristeten Einsatz als Space Racer.</p></div></li>
-<li><time>Juli 2026</time><div><h3>Lehrabschluss EFZ</h3><small>Brack.Alltron, Mägenwil</small><p>Nach drei Jahren an zwei Ausbildungsorten habe ich meine Lehre bei Brack.Alltron erfolgreich abgeschlossen.</p><a class="link" href="https://de.linkedin.com/posts/kerimt%C3%BCrkmen_efz-lehrabschluss-ict-activity-7477317059425701888-CScZ">Mein Abschluss auf LinkedIn</a></div></li>
-<li><time>01/2025 – 07/2026</time><div><h3>Brack.Alltron</h3><small>Mägenwil, Lehre</small><p>Ich priorisierte Tickets in Matrix42, begleitete den Windows-11-Rollout und schulte Mitarbeitende in IT-Grundlagen. Ich richtete freigegebene Postfächer ein, verwaltete Geräte mit Intune und arbeitete mit DHCP-Reservierungen und Printservern.</p><ul class="reihe"><li>Matrix42</li><li>Windows 11</li><li>Exchange Online</li><li>Intune</li><li>DHCP</li></ul></div></li>
-<li><time>08/2023 – 10/2024</time><div><h3>Kanton Aargau</h3><small>Unterentfelden, Lehrbeginn</small><p>In der Lernwerkstatt des Departements Finanzen und Ressourcen half ich bei Benutzer- und Geräteproblemen, dokumentierte Lösungswege und lernte die Grundlagen von Netzwerken und IT-Sicherheit.</p><ul class="reihe"><li>Support</li><li>Dokumentation</li><li>Netzwerke</li><li>IT-Sicherheit</li></ul></div></li>
+<li class="heute" data-reveal><time>Seit Dez. 2026</time><div><span class="status">Heute</span><h3>FBS Informatik</h3><small>IT Support Engineer</small><p>Ich nehme Störungen auf, grenze Ursachen ein und begleite Anwenderinnen und Anwender bis zur Lösung.</p></div></li>
+<li data-reveal><time>Sept. – Nov. 2026</time><div><h3>Digitec Galaxus</h3><small>Wohlen, befristeter Einsatz</small><p>Nach dem EFZ arbeitete ich für einen befristeten Einsatz als Space Racer.</p></div></li>
+<li data-reveal><time>Juli 2026</time><div><h3>Lehrabschluss EFZ</h3><small>Brack.Alltron, Mägenwil</small><p>Nach drei Jahren an zwei Ausbildungsorten habe ich meine Lehre bei Brack.Alltron erfolgreich abgeschlossen.</p><a class="mehr" href="https://de.linkedin.com/posts/kerimt%C3%BCrkmen_efz-lehrabschluss-ict-activity-7477317059425701888-CScZ">Mein Abschluss auf LinkedIn<svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><g><path class="schaft" d="M3 8h8"/><path class="arm oben" d="M7 4l4 4"/><path class="arm unten" d="M7 12l4-4"/></g></svg></a></div></li>
+<li data-reveal><time>01/2025 – 07/2026</time><div><h3>Brack.Alltron</h3><small>Mägenwil, Lehre</small><p>Ich priorisierte Tickets in Matrix42, begleitete den Windows-11-Rollout und schulte Mitarbeitende in IT-Grundlagen. Ich richtete freigegebene Postfächer ein, verwaltete Geräte mit Intune und arbeitete mit DHCP-Reservierungen und Printservern.</p><ul class="chips"><li>Matrix42</li><li>Windows 11</li><li>Exchange Online</li><li>Intune</li><li>DHCP</li></ul></div></li>
+<li data-reveal><time>08/2023 – 10/2024</time><div><h3>Kanton Aargau</h3><small>Unterentfelden, Lehrbeginn</small><p>In der Lernwerkstatt des Departements Finanzen und Ressourcen half ich bei Benutzer- und Geräteproblemen, dokumentierte Lösungswege und lernte die Grundlagen von Netzwerken und IT-Sicherheit.</p><ul class="chips"><li>Support</li><li>Dokumentation</li><li>Netzwerke</li><li>IT-Sicherheit</li></ul></div></li>
 </ol>
 </section>
 
@@ -52,11 +56,11 @@
 <footer class="fuss wrap">
 <section class="rundgang" aria-labelledby="rg-titel">
 <div><h2 id="rg-titel">Dein Rundgang: <span id="rg-zahl">1</span> von 5</h2><p id="rg-text">Jede Seite, die du öffnest, wird hier abgehakt.</p></div>
-<ol class="schritte-rg"><li><a href="index.html" data-seite="start"><i></i><span>Startseite</span></a></li><li><a href="projekte.html" data-seite="projekte"><i></i><span>Projekte</span></a></li><li><a href="kenntnisse.html" data-seite="kenntnisse"><i></i><span>Kenntnisse</span></a></li><li><a href="werdegang.html" data-seite="werdegang" aria-current="page"><i></i><span>Werdegang</span></a></li><li><a href="kontakt.html" data-seite="kontakt"><i></i><span>Kontakt</span></a></li></ol>
-<div class="weiter"><a class="link naechste" href="projekte.html"><span>Weiter zu Projekte</span></a></div>
+<ol class="schritte-rg"><li><a href="index.html" data-seite="start"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Startseite</span></a></li><li><a href="projekte.html" data-seite="projekte"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Projekte</span></a></li><li><a href="kenntnisse.html" data-seite="kenntnisse"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Kenntnisse</span></a></li><li><a href="werdegang.html" data-seite="werdegang" aria-current="page"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Werdegang</span></a></li><li><a href="kontakt.html" data-seite="kontakt"><i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></i><span>Kontakt</span></a></li></ol>
+<div class="weiter"><a class="btn btn--haupt naechste" href="projekte.html"><span>Weiter zu Projekte</span><svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><g><path class="schaft" d="M3 8h8"/><path class="arm oben" d="M7 4l4 4"/><path class="arm unten" d="M7 12l4-4"/></g></svg></a><p class="fertig"><span class="haken"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.3 2.3 4.7-5"/></svg></span>Alles gesehen.</p></div>
 </section>
-<div class="unten"><span>© 2026 Kerim Türkmen, Lenzburg</span><a href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">LinkedIn</a></div>
+<div class="unten"><span>© 2026 Kerim Türkmen, Lenzburg</span><a href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">Kontakt auf LinkedIn ↗</a></div>
 </footer>
-<script src="js/en.js?v=158a6e93"></script><script src="js/site.js?v=e21fa6ff"></script>
+<script src="js/en.js?v=aa001d67"></script><script src="js/site.js?v=ad642796"></script><script src="js/werdegang.js?v=4cf6b481"></script>
 </body>
 </html>

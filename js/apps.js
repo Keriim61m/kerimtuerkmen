@@ -1,26 +1,136 @@
 /* ==========================================================
    apps.js – «Meine Apps» auf kenntnisse.html
-   Antippen zeigt rechts die Details, auf dem Handy als Blatt von unten.
-   Die Angaben stehen im HTML bei jeder App in data-app.
+   Icons poppen auf, Uhrzeit läuft live, Suche filtert,
+   ein Icon öffnet sich wie eine App (Zoom aus dem Icon)
+   und zeigt die Erfahrung als drei Ringe.
    ========================================================== */
 (() => {
-const { $, $$ } = window.KT
-const feld = $('#app-detail'); if (!feld) return
-const apps = $$('.app'), schmal = matchMedia('(max-width: 860px)')
-const gross = s => s[0].toUpperCase() + s.slice(1)
-let quelle = null
-function zeige(b) {
-  const d = JSON.parse(b.dataset.app), kachel = $('.kachel', feld), bild = $('.kachel', b)
-  apps.forEach(a => a.setAttribute('aria-pressed', a === b))
-  kachel.className = bild.className; kachel.innerHTML = bild.innerHTML
-  $('h3', feld).textContent = d.name; $('.d-dauer', feld).textContent = gross(d.dauer); $('.d-einsatz', feld).textContent = gross(d.einsatz)
-  $('.d-koennen', feld).textContent = gross(d.koennen); $('.d-text', feld).textContent = d.text
-  $('.d-orte', feld).replaceChildren(...d.orte.map(o => Object.assign(document.createElement('li'), { textContent: o })))
+const { $, $$, ruhig } = window.KT
+const hs = $('#homescreen'); if (!hs) return
+const knoepfe = $$('.app', hs)
+const fenster = $('.app-fenster', hs)
+const liste = $$('.hs-flaeche .app', hs)          // Reihenfolge zum Blättern (ohne Dock-Duplikate)
+const daten = b => JSON.parse(b.dataset.app)
+
+// Gestaffeltes Aufpoppen, sobald der Homescreen sichtbar wird
+knoepfe.forEach((b, i) => $('.kachel', b).style.setProperty('--i', i))
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { hs.classList.add('da'); o.disconnect() } }, { threshold: .06 }).observe(hs)
+
+// Uhrzeit in der Statusleiste (Schweizer Zeit)
+const zeit = $('.hs-zeit', hs)
+const tick = () => { zeit.textContent = new Intl.DateTimeFormat('de-CH', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Zurich' }).format(new Date()) }
+tick(); setInterval(tick, 20000)
+
+// Suche
+const suche = $('.hs-suche input', hs), leer = $('.hs-leer', hs)
+suche.addEventListener('input', () => {
+  const q = suche.value.trim().toLowerCase(); let treffer = 0
+  hs.classList.toggle('sucht', !!q)
+  for (const b of knoepfe) {
+    const d = daten(b), ja = !q || (d.name + ' ' + d.gruppe + ' ' + d.orte.join(' ')).toLowerCase().includes(q)
+    b.classList.toggle('treffer', ja); if (ja && liste.includes(b)) treffer++
+  }
+  leer.hidden = !q || treffer > 0
+})
+suche.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const b = liste.find(b => b.classList.contains('treffer')); if (b && suche.value.trim()) oeffne(b) }
+  if (e.key === 'Escape') { suche.value = ''; suche.dispatchEvent(new Event('input')) }
+})
+
+// App-Fenster
+const U = r => 2 * Math.PI * r
+const ringe = [['r1', 84], ['r2', 62], ['r3', 40]].map(([k, r]) => { const c = $(`.r-wert.${k}`, fenster); c.style.strokeDasharray = U(r); c.style.strokeDashoffset = U(r); return [c, r] })
+let offen = null, index = 0
+
+function fuellen(b) {
+  const d = daten(b)
+  const logo = $('.af-logo', fenster), quelle = $('.kachel', b)
+  logo.className = quelle.className + ' af-logo'; logo.style.cssText = quelle.getAttribute('style') || ''; logo.innerHTML = quelle.innerHTML
+  $('.af-gruppe', fenster).textContent = d.gruppe
+  $('#af-name', fenster).textContent = d.name
+  $('.af-dauer', fenster).textContent = d.dauer
+  $('.af-einsatz', fenster).textContent = d.einsatz[0].toUpperCase() + d.einsatz.slice(1)
+  $('.af-koennen', fenster).textContent = d.koennen[0].toUpperCase() + d.koennen.slice(1)
+  $('.af-text', fenster).textContent = d.text
+  $('.af-orte', fenster).innerHTML = d.orte.map(o => `<li>${o}</li>`).join('')
+  index = liste.indexOf(liste.find(x => daten(x).id === d.id))
+  $('.af-pos', fenster).textContent = `${index + 1} von ${liste.length}`
+  // Ringe erst leeren, dann füllen
+  ringe.forEach(([c, r]) => { c.style.transition = 'none'; c.style.strokeDashoffset = U(r) })
+  fenster.getBoundingClientRect()
+  const werte = [d.r1, d.r2, d.r3]
+  requestAnimationFrame(() => ringe.forEach(([c, r], i) => { c.style.transition = ''; c.style.strokeDashoffset = U(r) * (1 - Math.max(.03, werte[i])) }))
 }
-const zu = () => { feld.classList.remove('offen'); if (schmal.matches) apps.forEach(a => a.setAttribute('aria-pressed', false)); quelle?.focus({ preventScroll: true }); quelle = null }
-apps.forEach(b => b.addEventListener('click', e => { zeige(b); if (schmal.matches) { quelle = b; feld.classList.add('offen'); e.stopPropagation() } }))
-$('.app-zu', feld).addEventListener('click', zu)
-addEventListener('keydown', e => { if (e.key === 'Escape' && quelle) zu() })
-document.addEventListener('click', e => { if (quelle && !feld.contains(e.target)) zu() })
-zeige(apps[0]); if (schmal.matches) apps[0].setAttribute('aria-pressed', false)
+
+// Zielfläche: der ganze Homescreen mit etwas Rand
+function ziel() {
+  // Fenster füllt den sichtbaren Teil des Homescreens (auf dem Handy ist er höher als der Bildschirm)
+  const p = hs.getBoundingClientRect(), rand = innerWidth < 700 ? 8 : 16
+  const kopf = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kopfhoehe')) || 70
+  const oben = Math.max(p.top + rand, kopf + 10), unten = Math.min(p.bottom - rand, innerHeight - 10)
+  let h = Math.max(Math.min(560, p.height - 2 * rand), unten - oben); h = Math.min(h, p.height - 2 * rand, 760)
+  const y = Math.min(Math.max(oben - p.top, rand), p.height - rand - h)
+  return { x: rand, y, w: p.width - 2 * rand, h }
+}
+function quellRechteck(b) { const p = hs.getBoundingClientRect(), k = $('.kachel', b).getBoundingClientRect(); return { x: k.left - p.left, y: k.top - p.top, w: k.width, h: k.height } }
+function setze(r) { Object.assign(fenster.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }) }
+
+function oeffne(b) {
+  offen = b; fuellen(b); document.body.classList.add('app-offen')
+  const z = ziel(); setze(z); fenster.hidden = false
+  const ueber = hs.getBoundingClientRect().top + z.y + z.h - (innerHeight - 12)
+  if (ueber > 0) scrollBy({ top: ueber, behavior: ruhig.matches ? 'auto' : 'smooth' })
+  if (!ruhig.matches) {
+    const q = quellRechteck(b)
+    fenster.animate([
+      { transform: `translate(${q.x - z.x}px,${q.y - z.y}px) scale(${q.w / z.w},${q.h / z.h})`, borderRadius: '90px', opacity: .6 },
+      { transform: 'none', borderRadius: '30px', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(0.22,1,0.36,1)' })
+    $('.af-inhalt', fenster).animate([{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 }], { duration: 480 })
+    $('.hs-flaeche', hs).animate([{ scale: 1, filter: 'blur(0)' }, { scale: .94, filter: 'blur(4px)' }], { duration: 480, easing: 'ease-out', fill: 'forwards' })
+  }
+  $('.af-zu', fenster).focus({ preventScroll: true })
+}
+function schliesse() {
+  if (!offen) return
+  const b = liste[index] || offen, z = ziel(), q = quellRechteck(b)
+  const fertig = () => { fenster.hidden = true; document.body.classList.remove('app-offen'); $$('.hs-flaeche', hs).forEach(f => f.getAnimations().forEach(a => a.cancel())); b.focus({ preventScroll: true }); offen = null }
+  if (ruhig.matches) return fertig()
+  $('.hs-flaeche', hs).animate([{ scale: .94, filter: 'blur(4px)' }, { scale: 1, filter: 'blur(0)' }], { duration: 380, easing: 'ease-out', fill: 'forwards' })
+  fenster.animate([
+    { transform: 'none', borderRadius: '30px', opacity: 1 },
+    { transform: `translate(${q.x - z.x}px,${q.y - z.y}px) scale(${q.w / z.w},${q.h / z.h})`, borderRadius: '90px', opacity: .3 }], { duration: 380, easing: 'cubic-bezier(0.4,0,0.2,1)' }).onfinish = fertig
+}
+function blaettern(s) {
+  const neu = liste[(index + s + liste.length) % liste.length]; offen = neu
+  const inhalt = $('.af-inhalt', fenster)
+  if (ruhig.matches) return fuellen(neu)
+  inhalt.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-s * 24}px)` }], { duration: 140, easing: 'ease-in' }).onfinish = () => {
+    fuellen(neu)
+    inhalt.animate([{ opacity: 0, transform: `translateX(${s * 24}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.22,1,0.36,1)' })
+  }
+}
+
+knoepfe.forEach(b => b.addEventListener('click', () => oeffne(b)))
+$('.af-zu', fenster).addEventListener('click', schliesse)
+$('.af-zurueck', fenster).addEventListener('click', () => blaettern(-1))
+$('.af-weiter', fenster).addEventListener('click', () => blaettern(1))
+fenster.addEventListener('keydown', e => {
+  if (e.key === 'Escape') schliesse()
+  if (e.key === 'ArrowRight') blaettern(1)
+  if (e.key === 'ArrowLeft') blaettern(-1)
+  if (e.key === 'Tab') {   // Fokus im Fenster halten
+    const f = $$('button', fenster), erst = f[0], letzt = f[f.length - 1]
+    if (e.shiftKey && document.activeElement === erst) { e.preventDefault(); letzt.focus() }
+    else if (!e.shiftKey && document.activeElement === letzt) { e.preventDefault(); erst.focus() }
+  }
+})
+// Wischen nach links/rechts blättert, nach unten schliesst
+let start = null
+fenster.addEventListener('touchstart', e => { start = [e.touches[0].clientX, e.touches[0].clientY] }, { passive: true })
+fenster.addEventListener('touchend', e => {
+  if (!start) return; const dx = e.changedTouches[0].clientX - start[0], dy = e.changedTouches[0].clientY - start[1]; start = null
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) blaettern(dx < 0 ? 1 : -1)
+  else if (dy > 90 && $('.af-inhalt', fenster).scrollTop <= 0) schliesse()
+})
+addEventListener('resize', () => { if (offen) setze(ziel()) })
 })()
