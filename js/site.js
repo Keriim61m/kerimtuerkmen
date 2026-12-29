@@ -120,6 +120,47 @@ document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href]')
   if (e.target.closest?.('#sprache') || (a && a.origin === location.origin)) sitzung.schreiben('kt.intern', '1')
 }, true)
+/* ---------- Kleiner Hinweis auf Helligkeit und Sprache: ein einziges Mal, stört nicht, geht von selbst weg ---------- */
+{
+  const dauerhaft = k => { try { return localStorage.getItem(k) } catch { return '1' } } // ohne Speicher lieber gar nicht zeigen
+  const thema = $('#thema'), sprache = $('#sprache'), kopf = $('.kopfzeile')
+  const bekannt = () => ['kt.hinweis', 'kt.dark', 'kt.sprache'].some(k => dauerhaft(k) !== null)
+  const merke = () => { try { localStorage.setItem('kt.hinweis', '1') } catch {} }
+  let kasten = null, uhr = 0
+  const weg = () => {
+    clearTimeout(uhr); if (!kasten) return
+    const k = kasten; kasten = null; k.classList.remove('da'); kopf.classList.remove('zeigt-knoepfe')
+    removeEventListener('keydown', taste); setTimeout(() => k.remove(), 360)
+  }
+  const taste = e => { if (e.key === 'Escape') weg() }
+  const warten = ms => { clearTimeout(uhr); uhr = setTimeout(weg, ms) }
+  const zeigen = () => {
+    if (bekannt()) return
+    // Nicht dazwischenfunken: verdeckter Tab, Eingabe, offenes Fenster oder Popup
+    if (document.hidden || document.activeElement?.matches('input,textarea') || $('.belohnung') || $('.app-fenster:not([hidden])')) { uhr = setTimeout(zeigen, 3000); return }
+    merke()
+    const dunkel = document.documentElement.classList.contains('dark'), fremd = !window.KT_t && !/^de/i.test(navigator.language || 'de')
+    const [frage, wo] = fremd ? [`Prefer English or ${dunkel ? 'light' : 'dark'} mode?`, 'Switch up here'] : [`Lieber ${dunkel ? 'hell' : 'dunkel'} oder auf Englisch?`, 'Hier oben umschalten']
+    kasten = document.createElement('div'); kasten.className = 'knopf-tipp'; kasten.setAttribute('role', 'status'); if (fremd) kasten.lang = 'en'
+    kasten.innerHTML = `<p><b>${frage}</b><span>${wo}</span></p><button type="button" aria-label="${fremd ? 'Close hint' : 'Hinweis schliessen'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`
+    kopf.append(kasten)
+    // Pfeil zeigt genau zwischen die beiden Knöpfe, der Kasten bleibt im Bild
+    const a = sprache.getBoundingClientRect(), b = thema.getBoundingClientRect(), mitte = (a.left + b.right) / 2, br = kasten.offsetWidth
+    const links = Math.max(12, Math.min(mitte - br / 2, document.documentElement.clientWidth - br - 12))
+    kasten.style.left = links + 'px'; kasten.style.setProperty('--pfeil', mitte - links + 'px')
+    void kasten.offsetWidth; kasten.classList.add('da'); kopf.classList.add('zeigt-knoepfe')
+    addEventListener('keydown', taste)
+    $('button', kasten).addEventListener('click', weg)
+    kasten.addEventListener('pointerenter', () => clearTimeout(uhr)); kasten.addEventListener('pointerleave', () => warten(2500))
+    kasten.addEventListener('focusin', () => clearTimeout(uhr)); kasten.addEventListener('focusout', () => warten(2500))
+    warten(7000)
+  }
+  if (thema && sprache && kopf) {
+    for (const k of [thema, sprache]) k.addEventListener('click', () => { merke(); weg() }) // schon gefunden
+    addEventListener('resize', weg)
+    if (!bekannt()) uhr = setTimeout(zeigen, 4000)
+  }
+}
 let gesehen = new Set((sitzung.lesen('kt.rundgang') || '').split(',').filter(s => SEITEN.includes(s)))
 const insel = $('#insel')
 let inselAus = sitzung.lesen('kt.insel') === 'zu', feierZeigen = false, fussSichtbar = false, planSichtbar = false

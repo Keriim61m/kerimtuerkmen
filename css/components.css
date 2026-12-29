@@ -278,3 +278,17 @@ html.dark .linse.gehalten{box-shadow:inset 0 2px 1px rgb(255 255 255 / .35),inse
 @keyframes ring-druck{30%{scale:1.090}65%{scale:.970}}
 @media (prefers-reduced-motion:reduce){.belohnung *{animation:none!important}.belohnung.da .b-lampe{opacity:1}.b-loch{transform:scale(0)}.siri::before,.siri::after{animation:none!important}}
 .b-karte:focus{outline:none}
+
+/* ---------- 15 Kleiner Hinweis auf Helligkeit und Sprache ---------- */
+.knopf-tipp{position:absolute;top:calc(100% + 10px);left:0;display:flex;align-items:center;gap:4px;width:max-content;max-width:calc(100vw - 24px);padding:9px 6px 9px 16px;border-radius:18px;color:var(--fg);background:var(--flaeche);border:1px solid var(--line);box-shadow:0 14px 36px rgb(20 14 70 / .16);opacity:0;scale:.6;translate:0 -10px;filter:blur(5px);transform-origin:var(--pfeil,50%) -10px;transition:opacity 200ms ease,scale 320ms var(--ease-smooth-out),translate 320ms var(--ease-smooth-out),filter 220ms ease}
+.knopf-tipp.da{opacity:1;scale:1;translate:0 0;filter:blur(0);transition:opacity 220ms ease,scale 480ms var(--ease-bounce),translate 480ms var(--ease-bounce),filter 260ms ease}
+.knopf-tipp::before{content:"";position:absolute;top:-6px;left:var(--pfeil,50%);width:11px;height:11px;margin-left:-6px;rotate:45deg;border-radius:3px 0 0 0;background:inherit;border:1px solid var(--line);border-right:0;border-bottom:0}
+.knopf-tipp p{margin:0;font-size:14px;line-height:1.350}.knopf-tipp b{display:block;font-weight:600}.knopf-tipp span{color:var(--sub);font-size:13px}
+.knopf-tipp button{all:unset;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--sub);cursor:pointer}
+.knopf-tipp button:hover{color:var(--fg)}.knopf-tipp button:focus-visible{outline:2px solid var(--accent)}
+.knopf-tipp svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* Die beiden Knöpfe melden sich kurz nacheinander */
+.zeigt-knoepfe :is(.sprache,.thema){animation:meldet 900ms ease-out 350ms 2}
+.zeigt-knoepfe .thema{animation-delay:650ms}
+@keyframes meldet{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 11px transparent}}
+@media (prefers-reduced-motion:reduce){.knopf-tipp{transition:opacity 150ms ease!important;scale:1;translate:0 0;filter:none}.zeigt-knoepfe :is(.sprache,.thema){animation:none}}
