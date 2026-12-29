@@ -65,16 +65,10 @@ const trailer = $('#trailer')
 if (trailer) {
   const uhr = $('.t-uhr', trailer)
   const TAG = [['18:30', 'abend', ['L1', 'L3', 'L4']], ['20:15', 'nacht', ['L2', 'tv']], ['23:00', 'nacht', ['L5']], ['06:45', 'morgen', ['L5', 'L3']], ['14:00', 'tag', []]]
-  const min = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m }
   let nr = 0, takt = 0
-  function stelle(text) { // Uhr läuft im Zeitraffer weiter, auch über Mitternacht
-    const von = min(uhr.textContent), weg = (min(text) - von + 1440) % 1440, s = performance.now()
-    const f = n => { const t = Math.min(1, (n - s) / 1300), m = Math.round(von + weg * (1 - (1 - t) ** 3)) % 1440; uhr.textContent = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); if (t < 1) requestAnimationFrame(f) }
-    requestAnimationFrame(f)
-  }
   function szene(i) {
     const [zeit, himmel, an] = TAG[i]
-    trailer.dataset.zeit = himmel; if (uhr.textContent !== zeit) stelle(zeit)
+    trailer.dataset.zeit = himmel; UE.rolle(uhr, zeit, 1100) // Ziffern rollen einzeln weiter
     $$('.schicht', trailer).forEach(b => { const ja = an.includes(b.dataset.schicht); setTimeout(() => b.classList.toggle('an', ja), ja ? 350 + an.indexOf(b.dataset.schicht) * 380 : 0) })
   }
   szene(0)
@@ -94,13 +88,18 @@ if (hilfe) {
     ['Mein Laptop ist mega langsam.', 'Ehrliche Frage: Wann hast du ihn zuletzt neu gestartet? Wenn das nicht hilft, schaue ich, was im Hintergrund alles läuft.']]
   const frage = $('.h-frage', hilfe), antwort = $('.h-antwort p', hilfe), knoepfe = $$('.h-wahl button', hilfe)
   const neu = el => { el.classList.remove('neu'); void el.offsetWidth; el.classList.add('neu') }
-  let warten = 0
+  let warten = 0, dran = 0
   knoepfe.forEach((b, i) => b.addEventListener('click', () => {
     clearTimeout(warten)
     knoepfe.forEach(k => k.setAttribute('aria-pressed', k === b))
-    frage.textContent = FAELLE[i][0]; neu(frage)
+    const nr = ++dran
     antwort.innerHTML = '<span class="h-tippt" aria-hidden="true"><i></i><i></i><i></i></span>'
-    warten = setTimeout(() => { antwort.textContent = FAELLE[i][1]; neu(antwort) }, ruhig.matches ? 0 : 950)
+    frage.textContent = FAELLE[i][0]; frage.style.visibility = 'hidden'
+    UE.flug(b, frage).then(() => { // das Problem fliegt im Bogen in den Chat
+      if (nr !== dran) return
+      frage.style.visibility = ''; neu(frage)
+      warten = setTimeout(() => { antwort.textContent = FAELLE[i][1]; neu(antwort) }, ruhig.matches ? 0 : 850)
+    })
   }))
 }
 

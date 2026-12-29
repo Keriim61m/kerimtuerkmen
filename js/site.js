@@ -52,7 +52,12 @@ function tabs(leiste, beiWechsel) {
     if (!animiert) {
       const vorher = pille.style.transition
       pille.style.transition = 'none'; Object.assign(pille.style, stil); void pille.offsetWidth; pille.style.transition = vorher
-    } else Object.assign(pille.style, stil)
+    } else {
+      const cs1 = new DOMMatrix(cs.transform), von = { x: cs1.e, y: cs1.f, w: pille.offsetWidth, h: pille.offsetHeight }
+      Object.assign(pille.style, stil)
+      // Dehnen und Federn nur bei gefüllter Markierung, nicht bei der Linie der Startseite
+      if (von.w && cs.backgroundImage + cs.backgroundColor !== 'nonergba(0, 0, 0, 0)') { const m = new DOMMatrix(stil.transform); UE.quetsch(pille, von, { x: m.e, y: m.f, w: knopf.offsetWidth, h: knopf.offsetHeight }) }
+    }
   }
   const aktiv = () => knoepfe.find(k => k.getAttribute(attr) === 'true') || knoepfe[0]
   function waehlen(knopf, animiert = true) {
@@ -119,6 +124,7 @@ let gesehen = new Set((sitzung.lesen('kt.rundgang') || '').split(',').filter(s =
 const insel = $('#insel')
 let inselAus = sitzung.lesen('kt.insel') === 'zu', feierZeigen = false, fussSichtbar = false, planSichtbar = false
 function rundgang() {
+  const vorher = gesehen.size
   if (SEITEN.includes(hier)) gesehen.add(hier) // Unterseiten wie der 3D-Plan zählen nicht
   sitzung.schreiben('kt.rundgang', [...gesehen].join(','))
   const anzahl = gesehen.size, alles = anzahl === SEITEN.length
@@ -129,7 +135,11 @@ function rundgang() {
   const box = $('.rundgang')
   if (box) {
     $$('.schritte-rg a', box).forEach(a => a.classList.toggle('gesehen', gesehen.has(a.dataset.seite)))
-    $('#rg-zahl', box).textContent = anzahl
+    const zahl = $('#rg-zahl', box)
+    if (vorher && vorher < anzahl) { // zählt sichtbar weiter, sobald man unten ankommt
+      zahl.textContent = vorher
+      new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => UE.rolle(zahl, anzahl), 350) } }, { threshold: 1 }).observe(zahl)
+    } else zahl.textContent = anzahl
     if (naechste) { $('.naechste', box).href = LINKS[naechste]; $('.naechste span', box).textContent = 'Weiter zu ' + NAMEN[naechste] }
     box.classList.toggle('alles', alles)
     $('#rg-text', box).textContent = alles ? 'Du hast alle fünf Seiten gesehen. Danke fürs Reinschauen!' : 'Jede Seite, die du öffnest, wird hier abgehakt.'
@@ -173,7 +183,7 @@ function belohnung() {
   const mail = hier === 'kontakt', vorher = document.activeElement
   const box = document.createElement('div'); box.className = 'belohnung'
   box.innerHTML = `<div class="b-karte" role="dialog" aria-modal="true" aria-labelledby="b-titel" aria-describedby="b-text">
-    <svg class="b-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="b-spur" cx="60" cy="60" r="50"/>${SEITEN.map((_, i) => `<circle class="b-teil" style="--n:${i}" cx="60" cy="60" r="50" pathLength="100" transform="rotate(${-90 + i * 72} 60 60)"/>`).join('')}<path class="b-haken" pathLength="100" d="M40 62l14 14 27-30"/></svg>
+    <svg class="b-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="b-spur" cx="60" cy="60" r="50"/>${SEITEN.map((_, i) => `<circle class="b-teil" style="--n:${i}" cx="60" cy="60" r="50" pathLength="100" transform="rotate(${-90 + i * 72} 60 60)"/>`).join('')}<circle class="b-voll" cx="60" cy="60" r="54.500"/><circle class="b-loch" cx="60" cy="60" r="45.500"/><path class="b-haken" pathLength="100" d="M40 62l14 14 27-30"/></svg>
     <h2 id="b-titel">Geschafft!</h2><p id="b-text">Du hast alle fünf Seiten angeschaut. Danke, dass du dir die Zeit genommen hast.</p>
     <div class="aktionen"><a class="btn btn--haupt" href="${mail ? 'mailto:kerimtuerkmen@hotmail.com' : 'kontakt.html'}">${mail ? 'E-Mail schreiben' : 'Kontakt aufnehmen'}</a><button type="button" class="btn">Weiter stöbern</button></div></div>`
   document.body.append(box); void box.offsetWidth; box.classList.add('da')
@@ -297,6 +307,11 @@ $$('h1[data-reveal],h2[data-reveal]').forEach(woerter)
       markiere(null); auf(hierLink); linse.classList.toggle('da', !!hierLink)
       if (!animiert) { void linse.offsetWidth; linse.style.transition = '' }
     }
+    const lage = a => ({ x: a.offsetLeft, y: 0, w: a.offsetWidth, h: linse.offsetHeight })
+    // Von der letzten Seite her gleiten, damit das Menü über den Seitenwechsel hinweg weiterläuft
+    const woher = ziele.find(a => a.getAttribute('href') === sitzung.lesen('kt.linse'))
+    if (hierLink) sitzung.schreiben('kt.linse', hierLink.getAttribute('href'))
+    if (woher && hierLink && woher !== hierLink) (document.fonts?.ready || Promise.resolve()).then(() => requestAnimationFrame(() => UE.quetsch(linse, lage(woher), lage(hierLink))))
     ruhe(false); document.fonts?.ready.then(() => { if (!griff) ruhe(false) }); addEventListener('resize', () => ruhe(false))
     addEventListener('pageshow', e => { if (e.persisted) { sperre = false; ruhe(false) } }) // zurück im Browser
     leiste.addEventListener('dragstart', e => e.preventDefault())
@@ -343,8 +358,8 @@ $('.mail-kopie')?.addEventListener('click', async e => {
   const b = e.currentTarget
   let ok = true
   try { await navigator.clipboard.writeText(b.dataset.mail) } catch { ok = false }
-  b.textContent = ok ? 'Kopiert' : 'Bitte von Hand kopieren'
-  setTimeout(() => { b.textContent = 'Adresse kopieren' }, 1800)
+  UE.morph(b, ok ? 'Kopiert' : 'Bitte von Hand kopieren')
+  setTimeout(() => UE.morph(b, 'Adresse kopieren'), 2000)
 })
 
 /* ---------- Immer die neueste Version zeigen ----------

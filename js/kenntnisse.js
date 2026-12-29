@@ -2,7 +2,7 @@
    kenntnisse.js – Support-Tickets auf kenntnisse.html
    ========================================================== */
 (() => {
-const { $, $$, ruhig, tabs, haken, ms } = window.KT
+const { $, $$, ruhig, tabs, haken } = window.KT
 /* ---------- Support-Tickets: Schritt für Schritt gelöst ---------- */
 const faelle = [
   ['Der Drucker druckt nicht mehr.', 'Ist er im Netz erreichbar, und hängt ein Auftrag in der Warteschlange?', 'Warteschlange leeren und dem Drucker im DHCP eine feste IP-Adresse reservieren.', 'Wo man selbst sieht, ob ein Druckauftrag hängt.'],
@@ -17,8 +17,7 @@ if (liste && ticket) {
   const geloest = new Set(), uhren = []
   const status = $('.t-status', ticket), statusText = $('.t-status span', ticket)
   function setzeStatus(s, text) {
-    statusText.classList.add('raus')
-    setTimeout(() => { status.dataset.s = s; statusText.textContent = text; statusText.classList.remove('raus') }, ms('--duration-quick', 150))
+    status.dataset.s = s; UE.morph(statusText, text)
   }
   function zeige(n) {
     uhren.forEach(clearTimeout); uhren.length = 0
@@ -34,7 +33,7 @@ if (liste && ticket) {
     uhren.push(setTimeout(() => {
       setzeStatus('geloest', 'Gelöst'); ende.classList.add('da'); haken($('.haken', ende))
       geloest.add(n); $$('.fall-btn', liste)[n].classList.add('geloest')
-      $('#fall-zaehler').textContent = geloest.size === faelle.length ? 'Alle vier Fälle gelöst. Danke fürs Mitmachen!' : `${geloest.size} von ${faelle.length} Fällen gelöst`
+      UE.rolle($('#fall-zaehler'), geloest.size === faelle.length ? 'Alle vier Fälle gelöst. Danke fürs Mitmachen!' : `${geloest.size} von ${faelle.length} Fällen gelöst`)
     }, takt * 4))
   }
   const leiste = tabs(liste, i => zeige(i))

@@ -13,8 +13,15 @@ const liste = $$('.hs-flaeche .app', hs)          // Reihenfolge zum Blättern (
 const daten = b => JSON.parse(b.dataset.app)
 
 // Gestaffeltes Aufpoppen, sobald der Homescreen sichtbar wird
-knoepfe.forEach((b, i) => $('.kachel', b).style.setProperty('--i', i))
-new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { hs.classList.add('da'); o.disconnect() } }, { threshold: .06 }).observe(hs)
+// Die Icons fächern sich aus der Mitte ihres Ordners auf, eines nach dem anderen
+$$('.hs-flaeche .ordner, .hs-dock', hs).forEach((ordner, o) => {
+  const m = ordner.getBoundingClientRect()
+  $$('.app', ordner).forEach((b, i) => {
+    const k = $('.kachel', b), r = k.getBoundingClientRect()
+    k.style.setProperty('--i', i + o * 3); k.style.setProperty('--dx', (m.left + m.width / 2 - r.left - r.width / 2) * .7 + 'px'); k.style.setProperty('--dy', (m.top + m.height / 2 - r.top - r.height / 2) * .7 + 'px')
+  })
+})
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { hs.classList.add('da'); o.disconnect() } }, { threshold: .3 }).observe(hs)
 
 // Uhrzeit in der Statusleiste (Schweizer Zeit)
 const zeit = $('.hs-zeit', hs)
@@ -23,7 +30,10 @@ tick(); setInterval(tick, 20000)
 
 // Suche
 const suche = $('.hs-suche input', hs), leer = $('.hs-leer', hs)
+const feld = $('.hs-suche', hs), leeren = $('.hs-weg', hs)
+leeren.addEventListener('click', () => { suche.value = ''; suche.dispatchEvent(new Event('input')); suche.focus() })
 suche.addEventListener('input', () => {
+  feld.classList.toggle('voll', !!suche.value)
   const q = suche.value.trim().toLowerCase(); let treffer = 0
   hs.classList.toggle('sucht', !!q)
   for (const b of knoepfe) {
@@ -40,26 +50,28 @@ suche.addEventListener('keydown', e => {
 // App-Fenster
 const U = r => 2 * Math.PI * r
 const ringe = [['r1', 84], ['r2', 62], ['r3', 40]].map(([k, r]) => { const c = $(`.r-wert.${k}`, fenster); c.style.strokeDasharray = U(r); c.style.strokeDashoffset = U(r); return [c, r] })
-let offen = null, index = 0
+let offen = null, index = 0, schliesst = false
 
+const gross = s => s ? s[0].toUpperCase() + s.slice(1) : ''
 function fuellen(b) {
   const d = daten(b)
   const logo = $('.af-logo', fenster), quelle = $('.kachel', b)
   logo.className = quelle.className + ' af-logo'; logo.style.cssText = quelle.getAttribute('style') || ''; logo.innerHTML = quelle.innerHTML
   $('.af-gruppe', fenster).textContent = d.gruppe
   $('#af-name', fenster).textContent = d.name
-  $('.af-dauer', fenster).textContent = d.dauer
-  $('.af-einsatz', fenster).textContent = d.einsatz[0].toUpperCase() + d.einsatz.slice(1)
-  $('.af-koennen', fenster).textContent = d.koennen[0].toUpperCase() + d.koennen.slice(1)
+  $('.af-mitte', fenster).hidden = !d.dauer // ohne Angaben keine Ringe zeigen
+  $('.af-dauer', fenster).textContent = d.dauer || ''
+  $('.af-einsatz', fenster).textContent = gross(d.einsatz)
+  $('.af-koennen', fenster).textContent = gross(d.koennen)
   $('.af-text', fenster).textContent = d.text
   $('.af-orte', fenster).innerHTML = d.orte.map(o => `<li>${o}</li>`).join('')
   index = liste.indexOf(liste.find(x => daten(x).id === d.id))
-  $('.af-pos', fenster).textContent = `${index + 1} von ${liste.length}`
+  UE.rolle($('.af-pos', fenster), `${index + 1} von ${liste.length}`, 500)
   // Ringe erst leeren, dann füllen
   ringe.forEach(([c, r]) => { c.style.transition = 'none'; c.style.strokeDashoffset = U(r) })
   fenster.getBoundingClientRect()
   const werte = [d.r1, d.r2, d.r3]
-  requestAnimationFrame(() => ringe.forEach(([c, r], i) => { c.style.transition = ''; c.style.strokeDashoffset = U(r) * (1 - Math.max(.03, werte[i])) }))
+  requestAnimationFrame(() => ringe.forEach(([c, r], i) => { c.style.transition = ''; c.style.strokeDashoffset = U(r) * (1 - Math.max(.03, werte[i] || 0)) }))
 }
 
 // Zielfläche: der ganze Homescreen mit etwas Rand
@@ -92,13 +104,13 @@ function oeffne(b) {
 }
 function schliesse() {
   if (!offen) return
-  const b = liste[index] || offen, z = ziel(), q = quellRechteck(b)
+  if (schliesst) return
+  const b = liste[index] || offen
   const fertig = () => { fenster.hidden = true; document.body.classList.remove('app-offen'); $$('.hs-flaeche', hs).forEach(f => f.getAnimations().forEach(a => a.cancel())); b.focus({ preventScroll: true }); offen = null }
   if (ruhig.matches) return fertig()
   $('.hs-flaeche', hs).animate([{ scale: .94, filter: 'blur(4px)' }, { scale: 1, filter: 'blur(0)' }], { duration: 380, easing: 'ease-out', fill: 'forwards' })
-  fenster.animate([
-    { transform: 'none', borderRadius: '30px', opacity: 1 },
-    { transform: `translate(${q.x - z.x}px,${q.y - z.y}px) scale(${q.w / z.w},${q.h / z.h})`, borderRadius: '90px', opacity: .3 }], { duration: 380, easing: 'cubic-bezier(0.4,0,0.2,1)' }).onfinish = fertig
+  schliesst = true
+  UE.geist(fenster, $('.kachel', b)).then(() => { schliesst = false; fertig() }) // wird in sein Icon gesogen
 }
 function blaettern(s) {
   const neu = liste[(index + s + liste.length) % liste.length]; offen = neu

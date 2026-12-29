@@ -181,7 +181,7 @@ const ablaeufe = {
   sprache: { titel: 'Sprachbefehl', geraete: ['homepod', 'router', 'atv'], start: 'aus', schritte: [
     ['HomePod mini', '«Hey Siri, Licht im Wohnzimmer an.»'], ['Apple TV', 'Die Zentrale weiss, welche Lampen im Wohnzimmer stehen.'], ['Matter', 'Nur die Stehlampe und die Lichtleiste gehen an.']],
     async lauf(id) {
-      schritt(0); haus.classList.add('spricht'); await warte(1400); haus.classList.remove('spricht')
+      schritt(0); haus.classList.add('spricht'); await warte(2600); haus.classList.remove('spricht') // Rand leuchtet, solange Siri zuhört
       await paket('hp-r', id); await paket('r-atv', id); blitz(A.atv)
       schritt(1); await warte(300); await paket('atv-r', id)
       schritt(2); await anLampen(['L1', 'L2'], true, id) } },
@@ -229,14 +229,10 @@ const TAG = [
 const uhr = $('.uhr'), kapitel = $('.kapitel'), auftakt = $('.auftakt'), knopf = $('.nochmal')
 kapitel.innerHTML = TAG.map((k, i) => `<button type="button" data-k="${i}" aria-label="${k.uhr} Uhr: ${k.titel}"><i></i></button>`).join('')
 let film = false, szeneNr = 0, laeuftFilm = false
-const beschrifte = t => { knopf.dataset.zustand = t; knopf.querySelector('span').textContent = t } // Zustand separat, weil der Text übersetzt wird
+const beschrifte = t => { if (knopf.dataset.zustand === t) return; knopf.dataset.zustand = t; knopf.dataset.bild = t === 'Anhalten' ? 'pause' : /^(Weiter|Nächste)/.test(t) ? 'weiter' : 'neu'; UE.morph(knopf.querySelector('span'), t) } // Zustand separat, weil der Text übersetzt wird
 function filmAus() { film = laeuftFilm = false; uhr.hidden = kapitel.hidden = true; haus.classList.remove('im-film'); beschrifte('Nochmal abspielen') }
-let uhrLauf = 0
-function stelleUhr(text) { // Zeiger laufen sichtbar zur neuen Zeit
-  const b = uhr.querySelector('b'), min = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m }, von = b.textContent ? min(b.textContent) : min(text) - 45, bis = min(text), s = performance.now(), nr = ++uhrLauf
-  if (ruhig.matches) { b.textContent = text; return }
-  const f = n => { if (nr !== uhrLauf) return; const t = Math.min(1, (n - s) / 1100), e = 1 - (1 - t) ** 3, m = Math.round(von + (bis - von) * e); b.textContent = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); if (t < 1) requestAnimationFrame(f) }
-  requestAnimationFrame(f)
+function stelleUhr(text) { // Ziffern rollen einzeln zur neuen Zeit
+  UE.rolle(uhr.querySelector('b'), text, 1100)
 }
 async function spiele(n) {
   const id = ++lauf, k = TAG[n]; szeneNr = n; film = laeuftFilm = true
