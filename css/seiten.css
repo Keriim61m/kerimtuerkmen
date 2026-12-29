@@ -616,3 +616,13 @@ body.app-offen .insel{opacity:0!important;pointer-events:none}
 .technik .sprechblase{color:#101a3a}
 .af-mitte[hidden]{display:none}
 .app-fenster{transform-origin:0 0}
+/* Kopiert: grünes Häkchen ploppt hinter dem Wort auf und verschwindet wieder */
+.mail-kopie{display:inline-flex;align-items:center;transition:color 240ms ease,background-color 240ms ease}
+.mail-kopie.kopiert{color:var(--kopiert);background:color-mix(in srgb,var(--ok) 15%,transparent);--kopiert:#0b6e47}
+html.dark .mail-kopie.kopiert{--kopiert:#6fe3b0}
+.k-haken{display:grid;place-items:center;flex:none;width:0;height:20px;border-radius:50%;background:#12935e;opacity:0;scale:.2;filter:blur(4px);transition:width 320ms var(--ease-smooth-out),margin 320ms var(--ease-smooth-out),opacity 200ms ease,scale 420ms var(--ease-bounce),filter 220ms ease}
+.kopiert .k-haken{width:20px;margin-left:8px;opacity:1;scale:1;filter:blur(0)}
+.k-haken svg{width:12px;flex:none;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.k-haken path{stroke-dasharray:1;stroke-dashoffset:1}
+.kopiert .k-haken path{stroke-dashoffset:0;transition:stroke-dashoffset 300ms ease 200ms}
+@media (prefers-reduced-motion:reduce){.mail-kopie,.k-haken,.k-haken path{transition:none!important}}

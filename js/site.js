@@ -155,7 +155,8 @@ function rundgang() {
   // Abschluss feiern, einmal pro Besuch
   if (alles && sitzung.lesen('kt.gefeiert') !== '1') {
     sitzung.schreiben('kt.gefeiert', '1')
-    setTimeout(() => { belohnung(); konfetti() }, 700)
+    // Bilder zuerst laden, damit die Lampen wirklich nacheinander angehen
+    Promise.race([Promise.all([0, 1, 2, 3, 4, 5].map(n => { const b = new Image(); b.src = `img/haus-klein-${n}.webp`; return b.decode().catch(() => {}) })), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(belohnung, 600))
   }
   inselPruefen()
 }
@@ -182,15 +183,21 @@ document.addEventListener('visibilitychange', () => {
 function belohnung() {
   const mail = hier === 'kontakt', vorher = document.activeElement
   const box = document.createElement('div'); box.className = 'belohnung'
-  box.innerHTML = `<div class="b-karte" role="dialog" aria-modal="true" aria-labelledby="b-titel" aria-describedby="b-text">
-    <svg class="b-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="b-spur" cx="60" cy="60" r="50"/>${SEITEN.map((_, i) => `<circle class="b-teil" style="--n:${i}" cx="60" cy="60" r="50" pathLength="100" transform="rotate(${-90 + i * 72} 60 60)"/>`).join('')}<circle class="b-voll" cx="60" cy="60" r="54.500"/><circle class="b-loch" cx="60" cy="60" r="45.500"/><path class="b-haken" pathLength="100" d="M40 62l14 14 27-30"/></svg>
-    <h2 id="b-titel">Geschafft!</h2><p id="b-text">Du hast alle fünf Seiten angeschaut. Danke, dass du dir die Zeit genommen hast.</p>
-    <div class="aktionen"><a class="btn btn--haupt" href="${mail ? 'mailto:kerimtuerkmen@hotmail.com' : 'kontakt.html'}">${mail ? 'E-Mail schreiben' : 'Kontakt aufnehmen'}</a><button type="button" class="btn">Weiter stöbern</button></div></div>`
+  // Kleines Haus aus dem 3D-Plan: für jede besuchte Seite geht eine Lampe an, der Ring zählt mit
+  const haus = [0, 1, 2, 3, 4, 5].map(n => `<img${n ? ` class="b-lampe" style="--n:${n - 1}"` : ''} src="img/haus-klein-${n}.webp" width="720" height="452" alt="">`).join('')
+  const sterne = [[8, 22], [17, 58], [26, 12], [41, 7], [60, 14], [74, 8], [84, 34], [93, 16], [91, 62], [6, 78]]
+  box.innerHTML = `<div class="b-karte" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="b-titel" aria-describedby="b-text">
+    <div class="b-nacht" aria-hidden="true">${sterne.map(([x, y], i) => `<i style="left:${x}%;top:${y}%;--n:${i}"></i>`).join('')}<b class="b-schnuppe"></b></div>
+    <div class="b-haus" aria-hidden="true"><div>${haus}</div></div>
+    <svg class="b-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="b-grund" cx="60" cy="60" r="60"/><circle class="b-spur" cx="60" cy="60" r="46"/>${SEITEN.map((_, i) => `<circle class="b-teil" style="--n:${i}" cx="60" cy="60" r="46" pathLength="100" transform="rotate(${-90 + i * 72} 60 60)"/>`).join('')}<circle class="b-voll" cx="60" cy="60" r="51"/><circle class="b-loch" cx="60" cy="60" r="41"/><path class="b-haken" pathLength="100" d="M40 62l14 14 27-30"/></svg>
+    <h2 id="b-titel">Alle Lichter an!</h2><p id="b-text">Du hast alle fünf Seiten besucht. Danke, dass du da warst.</p>
+    <div class="aktionen"><a class="btn btn--haupt btn--klein" href="${mail ? 'mailto:kerimtuerkmen@hotmail.com' : 'kontakt.html'}">${mail ? 'E-Mail schreiben' : 'Kontakt aufnehmen'}</a><button type="button" class="btn btn--klein">Weiter stöbern</button></div></div>`
   document.body.append(box); void box.offsetWidth; box.classList.add('da')
   const karte = $('.b-karte', box), zu = $('button', box), fokus = [$('a', box), zu]
   let uhr = 0
+  const funken = setTimeout(() => konfetti($('.b-haus', box)), 2150) // erst wenn alle Lampen brennen
   const schliessen = () => {
-    clearTimeout(uhr); removeEventListener('keydown', taste); box.classList.remove('da')
+    clearTimeout(uhr); clearTimeout(funken); removeEventListener('keydown', taste); box.classList.remove('da')
     if (box.contains(document.activeElement)) vorher?.focus?.({ preventScroll: true })
     setTimeout(() => box.remove(), 320)
   }
@@ -204,42 +211,43 @@ function belohnung() {
   zu.addEventListener('click', schliessen); fokus[0].addEventListener('click', schliessen)
   box.addEventListener('click', e => { if (e.target === box) schliessen() })
   karte.addEventListener('pointerenter', () => clearTimeout(uhr)); karte.addEventListener('pointerleave', starten)
-  zu.focus({ preventScroll: true }); starten()
+  karte.focus({ preventScroll: true }); starten()
 }
 
 /* ---------- Konfetti: 8 Sekunden, dann verblasst es ---------- */
-function konfetti() {
+function konfetti(quelle) { // Sterne und Funken steigen aus dem Haus auf
   if (ruhig.matches) return
   const leinwand = document.createElement('canvas'); leinwand.className = 'konfetti'; leinwand.setAttribute('aria-hidden', 'true')
   document.body.append(leinwand)
   const ctx = leinwand.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1)
   const groesse = () => { leinwand.width = innerWidth * dpr; leinwand.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0) }
   groesse(); addEventListener('resize', groesse)
-  const farben = ['#5241cd', '#7d57ea', '#43bcff', '#64ffd1', '#ffce78', '#ff7eb6', '#ffffff']
+  const farben = ['#ffd27a', '#ffe9b8', '#ff9f5a', '#8f7bff', '#7edfff', '#ffffff']
+  const stern = new Path2D('M0-1Q.16-.16 1 0Q.16.16 0 1Q-.16.16-1 0Q-.16-.16 0-1Z')
   const teile = []
   function salve(anzahl, x, y, winkel, streuung, tempo) {
     for (let i = 0; i < anzahl; i++) {
       const w = winkel + (Math.random() - .5) * streuung, v = tempo * (.55 + Math.random() * .6)
-      teile.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, g: .32 + Math.random() * .12, dreh: Math.random() * 6, dv: (Math.random() - .5) * .3,
-        wackel: Math.random() * 6, b: 7 + Math.random() * 6, h: 4 + Math.random() * 5, rund: Math.random() < .25, farbe: farben[i % farben.length] })
+      teile.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, g: .2 + Math.random() * .08, dreh: Math.random() * 6, dv: (Math.random() - .5) * .3,
+        wackel: Math.random() * 6, b: 7 + Math.random() * 6, h: 4 + Math.random() * 5, rund: Math.random() < .35, farbe: farben[i % farben.length] })
     }
   }
-  const W = innerWidth, Hh = innerHeight
-  salve(110, -10, Hh * .9, -Math.PI / 3.2, .9, 22); salve(110, W + 10, Hh * .9, -Math.PI + Math.PI / 3.2, .9, 22)
-  setTimeout(() => { for (let i = 0; i < 120; i++) teile.push({ x: Math.random() * W, y: -20 - Math.random() * 200, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 2, g: .05, dreh: Math.random() * 6, dv: (Math.random() - .5) * .2, wackel: Math.random() * 6, b: 7 + Math.random() * 5, h: 4 + Math.random() * 4, rund: Math.random() < .25, farbe: farben[i % farben.length] }) }, 900)
+  const r = quelle.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .45
+  salve(44, x, y, -Math.PI / 2, 2.1, 13)
+  setTimeout(() => { salve(16, x - r.width * .3, y, -Math.PI * .62, 1, 10); salve(16, x + r.width * .3, y, -Math.PI * .38, 1, 10) }, 260)
   const start = performance.now(); let vorher = start
   function bild(jetzt) {
     const t = jetzt - start, dt = Math.min(2.5, (jetzt - vorher) / 16.7); vorher = jetzt
     ctx.clearRect(0, 0, innerWidth, innerHeight)
-    ctx.globalAlpha = t < 5500 ? 1 : Math.max(0, 1 - (t - 5500) / 2500)
+    ctx.globalAlpha = t < 2200 ? 1 : Math.max(0, 1 - (t - 2200) / 1600)
     for (const p of teile) {
       p.vx *= .992 ** dt; p.vy = Math.min(p.vy + p.g * dt, 7); p.x += (p.vx + Math.sin(p.wackel += .08 * dt) * .8) * dt; p.y += p.vy * dt; p.dreh += p.dv * dt
       if (p.y > innerHeight + 30) continue
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.dreh); ctx.fillStyle = p.farbe
-      if (p.rund) { ctx.beginPath(); ctx.arc(0, 0, p.h / 1.6, 0, 7); ctx.fill() } else { ctx.scale(1, Math.cos(p.wackel)); ctx.fillRect(-p.b / 2, -p.h / 2, p.b, p.h) }
+      if (p.rund) { ctx.beginPath(); ctx.arc(0, 0, p.h / 3, 0, 7); ctx.fill() } else { const k = p.b * (.75 + .35 * Math.sin(p.wackel)); ctx.scale(k, k); ctx.fill(stern) }
       ctx.restore()
     }
-    if (t < 8000) requestAnimationFrame(bild); else { removeEventListener('resize', groesse); leinwand.remove() }
+    if (t < 3800) requestAnimationFrame(bild); else { removeEventListener('resize', groesse); leinwand.remove() }
   }
   requestAnimationFrame(bild)
 }
@@ -354,13 +362,18 @@ $$('h1[data-reveal],h2[data-reveal]').forEach(woerter)
 }
 
 /* ---------- E-Mail-Adresse kopieren (Kontakt) ---------- */
-$('.mail-kopie')?.addEventListener('click', async e => {
-  const b = e.currentTarget
-  let ok = true
-  try { await navigator.clipboard.writeText(b.dataset.mail) } catch { ok = false }
-  UE.morph(b, ok ? 'Kopiert' : 'Bitte von Hand kopieren')
-  setTimeout(() => UE.morph(b, 'Adresse kopieren'), 2000)
-})
+{
+  let zurueck = 0
+  $('.mail-kopie')?.addEventListener('click', async e => {
+    const b = e.currentTarget, text = $('span', b)
+    let ok = true
+    try { await navigator.clipboard.writeText(b.dataset.mail) } catch { ok = false }
+    clearTimeout(zurueck)
+    UE.morph(text, ok ? 'Kopiert' : 'Bitte von Hand kopieren')
+    b.classList.toggle('kopiert', ok) // grünes Häkchen hinter dem Wort
+    zurueck = setTimeout(() => { b.classList.remove('kopiert'); UE.morph(text, 'Adresse kopieren') }, 2400)
+  })
+}
 
 /* ---------- Immer die neueste Version zeigen ----------
    Browser behalten Seiten bis zu 10 Minuten. Passt die Version nicht zu version.txt, wird einmal neu geladen. */

@@ -29,7 +29,7 @@ const EN = {
 'Du hast alle fünf Seiten gesehen. Danke fürs Reinschauen!': 'You have seen all five pages. Thanks for stopping by!', 'Kontakt auf LinkedIn ↗': 'Contact on LinkedIn ↗',
 'Zurücksetzen': 'Reset', 'Rundgang zurücksetzen': 'Reset tour', 'Rundgang ausblenden': 'Hide tour', 'Schliessen': 'Close', 'Zur Startseite': 'Back to home',
 'Kerim Türkmen | Projekte': 'Kerim Türkmen | Projects', 'Kerim Türkmen | Kenntnisse': 'Kerim Türkmen | Skills', 'Kerim Türkmen | Werdegang': 'Kerim Türkmen | Career', 'Kerim Türkmen | Kontakt und über mich': 'Kerim Türkmen | Contact and about me',
-'Geschafft!': 'You did it!', 'Du hast alle fünf Seiten angeschaut. Danke, dass du dir die Zeit genommen hast.': 'You’ve seen all five pages. Thank you for taking the time.', 'Kontakt aufnehmen': 'Get in touch', 'Weiter stöbern': 'Keep browsing',
+'Alle Lichter an!': 'All lights on!', 'Du hast alle fünf Seiten besucht. Danke, dass du da warst.': 'You’ve visited all five pages. Thanks for stopping by.', 'Kontakt aufnehmen': 'Get in touch', 'Weiter stöbern': 'Keep browsing',
 /* Startseite */
 ', ich bin Kerim': ', I’m Kerim', 'Aktiv': 'Active', 'IT-Support im Beruf.': 'IT support at work.', 'Smart Home zu Hause.': 'Smart home at home.',
 'Als IT Support Engineer bei FBS Informatik helfe ich bei IT-Problemen. Zu Hause baue ich mein Smart Home mit einem eigenen Server aus.': 'As an IT Support Engineer at FBS Informatik, I help people with IT problems. At home, I’m building out my smart home with my own server.',
