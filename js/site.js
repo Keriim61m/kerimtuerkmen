@@ -406,13 +406,13 @@ $$('h1[data-reveal],h2[data-reveal]').forEach(woerter)
 {
   let zurueck = 0
   $('.mail-kopie')?.addEventListener('click', async e => {
-    const b = e.currentTarget, text = $('span', b)
+    const b = e.currentTarget, text = $('span', b), feld = b.parentElement
     let ok = true
-    try { await navigator.clipboard.writeText(b.dataset.mail) } catch { ok = false }
+    try { await navigator.clipboard.writeText(b.dataset.mail) } catch { ok = false; getSelection().selectAllChildren($('a span', feld)) } // dann wenigstens markieren
     clearTimeout(zurueck)
-    UE.morph(text, ok ? 'Kopiert' : 'Bitte von Hand kopieren')
-    b.classList.toggle('kopiert', ok) // grünes Häkchen hinter dem Wort
-    zurueck = setTimeout(() => { b.classList.remove('kopiert'); UE.morph(text, 'Adresse kopieren') }, 2400)
+    UE.morph(text, ok ? 'Kopiert' : 'Markiert')
+    feld.classList.toggle('kopiert', ok) // Symbol wird zum grünen Häkchen, das Feld bleibt gleich gross
+    zurueck = setTimeout(() => { feld.classList.remove('kopiert'); UE.morph(text, 'Kopieren') }, 2400)
   })
 }
 
