@@ -29,10 +29,13 @@ html.dark .thema{color:#ffd27a}
 .sprache{flex:none;width:44px;height:44px;border-radius:50%;font:700 14px Figtree,sans-serif;color:var(--fg);background:var(--flaeche);border:1px solid var(--line);box-shadow:var(--schatten-1);cursor:pointer;transition:scale var(--press-release) var(--press-ease),color 150ms ease}
 .sprache:hover{color:var(--accent)}.sprache:active{scale:var(--press-icon-scale)}
 .warte-en body{visibility:hidden}
-.thema svg{position:absolute;top:50%;left:50%;width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;translate:-50% -50%;
-  transition:opacity var(--icon-swap-dur) ease-in-out,scale var(--icon-swap-dur) ease-in-out,filter var(--icon-swap-dur) ease-in-out}
-.thema .mond,html.dark .thema .sonne{opacity:0;scale:.25;filter:blur(var(--blur-small))}
-html.dark .thema .mond{opacity:1;scale:1;filter:none}
+/* Sonne wird zum Mond: der Kern wächst, ein Schatten schiebt sich davor, die Strahlen drehen sich weg */
+.thema svg{position:absolute;top:50%;left:50%;width:22px;translate:-50% -50%;overflow:visible}
+.thema :is(.kern,.biss,.strahlen){transform-origin:12px 12px;transition:transform 520ms cubic-bezier(.3,1.300,.5,1),opacity 240ms ease}
+.kern{fill:currentColor;transform:scale(.52)}.biss{transform:translate(16px,-14px)}
+.strahlen{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html.dark .kern{transform:scale(1)}html.dark .biss{transform:translate(5px,-4.500px)}html.dark .strahlen{transform:rotate(-70deg) scale(.4);opacity:0}
+@media (prefers-reduced-motion:reduce){.thema :is(.kern,.biss,.strahlen){transition:none}}
 
 /* ---------- 2 Tasten (transitions.dev 39 Press, 24 Learn more) ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font-size:15px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;
@@ -292,3 +295,22 @@ html.dark .linse.gehalten{box-shadow:inset 0 2px 1px rgb(255 255 255 / .35),inse
 .zeigt-knoepfe .thema{animation-delay:650ms}
 @keyframes meldet{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 11px transparent}}
 @media (prefers-reduced-motion:reduce){.knopf-tipp{transition:opacity 150ms ease!important;scale:1;translate:0 0;filter:none}.zeigt-knoepfe :is(.sprache,.thema){animation:none}}
+
+/* ---------- 16 Feinschliff nach den Design-Regeln ---------- */
+/* Kein einzelnes Wort auf der letzten Zeile, höchstens rund 70 Zeichen pro Zeile */
+li,dd,figcaption{text-wrap:pretty}.k-liste li,ul li{text-wrap:balance}
+/* Tippflächen: sichtbar gleich gross, aber mindestens 44 px zum Treffen */
+.links a::after,.mehr::after,.unten a::after,.nav .marke::after{content:"";position:absolute;inset:50% 0 auto;height:44px;translate:0 -50%}
+.mehr,.unten a,.nav .marke{position:relative}
+/* Der 3D-Plan wächst aus dem Bild in die neue Seite, das Menü bleibt stehen */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .kopfzeile{view-transition-name:kopf}
+  ::view-transition-group(*){animation-duration:420ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:220ms}
+  ::view-transition-old(haus),::view-transition-new(haus){height:100%;object-fit:cover;overflow:clip;border-radius:28px}
+}
+/* «Alle Lichter an!» wandert langsam durch die Farben */
+.b-karte h2{color:transparent;background:linear-gradient(100deg,#6a4be8,#c14bd0 45%,#e8793a) text;-webkit-background-clip:text;animation:farblauf 7s linear infinite}
+@keyframes farblauf{to{filter:hue-rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.b-karte h2{animation:none}}

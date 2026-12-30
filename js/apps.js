@@ -23,6 +23,42 @@ $$('.hs-flaeche .ordner, .hs-dock', hs).forEach((ordner, o) => {
 })
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { hs.classList.add('da'); o.disconnect() } }, { threshold: .3 }).observe(hs)
 
+// Icons mit der Maus herumziehen: sie hängen leicht nach, neigen sich und federn zurück.
+// Über dem Dock losgelassen, öffnet sich die App.
+if (!ruhig.matches && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  const dock = $('.hs-dock', hs)
+  for (const b of liste) {
+    const k = $('.kachel', b)
+    b.addEventListener('dragstart', e => e.preventDefault())
+    b.addEventListener('pointerdown', e => {
+      if (e.button || e.pointerType !== 'mouse') return
+      const x0 = e.clientX, y0 = e.clientY, s = { x: 0, y: 0, vx: 0, vy: 0, zx: 0, zy: 0, hat: true }; let zieht = false, lief = 0
+      const ueber = e => { const r = dock.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom }
+      const bild = () => {
+        const f = s.hat ? .32 : .14, d = s.hat ? .52 : .74
+        s.vx = (s.vx + (s.zx - s.x) * f) * d; s.vy = (s.vy + (s.zy - s.y) * f) * d; s.x += s.vx; s.y += s.vy
+        k.style.translate = `${s.x}px ${s.y}px`; k.style.rotate = Math.max(-22, Math.min(22, s.vx * 1.100)) + 'deg'
+        if (s.hat || Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.vx) + Math.abs(s.vy) > .4) lief = requestAnimationFrame(bild)
+        else { k.style.translate = k.style.rotate = ''; b.classList.remove('gezogen') }
+      }
+      const bewege = e => {
+        s.zx = e.clientX - x0; s.zy = e.clientY - y0
+        if (!zieht && Math.hypot(s.zx, s.zy) > 6) { zieht = true; b.classList.add('gezogen', 'in-hand'); lief = requestAnimationFrame(bild) }
+        if (zieht) dock.classList.toggle('nimmt', ueber(e))
+      }
+      const los = e => {
+        removeEventListener('pointermove', bewege); removeEventListener('pointerup', los); removeEventListener('pointercancel', los)
+        if (!zieht) return
+        const rein = e.type === 'pointerup' && ueber(e); s.hat = false; s.zx = s.zy = 0; b.classList.remove('in-hand'); dock.classList.remove('nimmt')
+        const halt = c => { c.preventDefault(); c.stopPropagation() }
+        addEventListener('click', halt, { capture: true, once: true }); setTimeout(() => removeEventListener('click', halt, true), 50)
+        if (rein) setTimeout(() => { cancelAnimationFrame(lief); k.style.translate = k.style.rotate = ''; b.classList.remove('gezogen'); oeffne(b) }, 260)
+      }
+      addEventListener('pointermove', bewege); addEventListener('pointerup', los); addEventListener('pointercancel', los)
+    })
+  }
+}
+
 // Uhrzeit in der Statusleiste (Schweizer Zeit)
 const zeit = $('.hs-zeit', hs)
 const tick = () => { zeit.textContent = new Intl.DateTimeFormat('de-CH', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Zurich' }).format(new Date()) }

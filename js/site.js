@@ -18,12 +18,64 @@ const speicher = {
 document.addEventListener('touchstart', () => {}, { passive: true })
 
 /* ---------- 1 Hell/Dunkel ---------- */
-$('#thema')?.addEventListener('click', () => {
-  const dunkel = document.documentElement.classList.toggle('dark')
-  $('#thema').setAttribute('aria-pressed', dunkel)
-  speicher.schreiben('kt.dark', dunkel ? '1' : '0')
+// Ohne eigene Wahl gilt die Einstellung von Gerät oder Browser, auch wenn sie sich später ändert.
+// Der Knopf setzt eine eigene Wahl. Entspricht sie wieder dem Gerät, folgt die Seite wieder dem Gerät.
+{
+  const geraet = matchMedia('(prefers-color-scheme: dark)'), html = document.documentElement
+  const zeige = dunkel => {
+    html.classList.toggle('dark', dunkel); $('#thema')?.setAttribute('aria-pressed', dunkel)
+    $('meta[name=theme-color]')?.setAttribute('content', dunkel ? '#0b0d14' : '#f3f4f7')
+  }
+  $('#thema')?.addEventListener('click', () => {
+    const dunkel = !html.classList.contains('dark'); zeige(dunkel)
+    if (dunkel === geraet.matches) { try { localStorage.removeItem('kt.dark') } catch {} } else speicher.schreiben('kt.dark', dunkel ? '1' : '0')
+  })
+  geraet.addEventListener('change', () => { if (speicher.lesen('kt.dark') === null) zeige(geraet.matches) })
+  addEventListener('pageshow', e => { if (e.persisted) { const w = speicher.lesen('kt.dark'); zeige(w === null ? geraet.matches : w === '1') } })
+  zeige(html.classList.contains('dark'))
+}
+
+/* ---------- Der 3D-Plan wächst aus dem angetippten Bild in die nächste Seite ---------- */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="zuhause.html"]'); if (!a || a.hash) return
+  const bild = a.closest('#smarthome') ? $('.p-haus') : $('#trailer')
+  if (bild) bild.style.viewTransitionName = 'haus'
 })
-$('#thema')?.setAttribute('aria-pressed', document.documentElement.classList.contains('dark'))
+addEventListener('pageshow', () => $$('.p-haus,#trailer').forEach(b => { b.style.viewTransitionName = '' }))
+
+/* ---------- Aufklappen: Feld wächst, Pfeil klappt mit ---------- */
+$$('.klapp > button').forEach(b => b.addEventListener('click', () => {
+  const auf = b.getAttribute('aria-expanded') !== 'true'
+  b.setAttribute('aria-expanded', auf); b.nextElementSibling.inert = !auf
+}))
+$$('.klapp-feld').forEach(f => { f.inert = true })
+
+/* ---------- Foto auf der Kontaktseite: Punkte blinken, dann erscheint das Bild ---------- */
+{
+  const foto = $('.k-foto'), bild = $('img', foto || undefined)
+  if (foto && bild && !ruhig.matches) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.setAttribute('aria-hidden', 'true'); foto.append(c)
+    const w = foto.offsetWidth, h = foto.offsetHeight, d = Math.min(2, devicePixelRatio || 1), n = Math.max(18, Math.round(w / 13)), s = w / n, m = Math.ceil(h / s)
+    c.width = w * d; c.height = h * d; x.scale(d, d)
+    const grund = getComputedStyle(document.documentElement), flaeche = grund.getPropertyValue('--mut'), punkt = grund.getPropertyValue('--accent')
+    const zellen = [...Array(n * m)].map((_, i) => ({ i, takt: Math.random() * 6.300, tempo: 5 + Math.random() * 7, weg: Math.random() * .55 + Math.hypot(i % n - n / 2, Math.floor(i / n) - m / 2) / n * .5 }))
+    let start = 0, fertigAb = Infinity
+    const male = jetzt => {
+      start ||= jetzt; const t = (jetzt - start) / 1000
+      if (fertigAb === Infinity && t > .75 && bild.complete) fertigAb = t // erst aufdecken, wenn das Foto geladen ist
+      const p = (t - fertigAb) / .8; x.clearRect(0, 0, w, h)
+      for (const z of zellen) {
+        if (p > z.weg) continue
+        const px = z.i % n * s, py = Math.floor(z.i / n) * s
+        x.globalAlpha = 1; x.fillStyle = flaeche; x.fillRect(px, py, s + .6, s + .6)
+        x.globalAlpha = .12 + .6 * Math.max(0, Math.sin(t * z.tempo + z.takt)) ** 2; x.fillStyle = punkt
+        x.beginPath(); x.arc(px + s / 2, py + s / 2, s * .16, 0, 7); x.fill()
+      }
+      if (p < 1.200) requestAnimationFrame(male); else c.remove()
+    }
+    requestAnimationFrame(male); setTimeout(() => c.remove(), 6000)
+  }
+}
 
 /* ---------- 2 Einblenden beim Scrollen ---------- */
 const beobachter = new IntersectionObserver(eintraege => eintraege.forEach(e => {
@@ -382,8 +434,8 @@ $$('h1[data-reveal],h2[data-reveal]').forEach(woerter)
       const nah = ziele.reduce((a, b) => Math.abs(b.offsetLeft + b.offsetWidth / 2 - x) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - x) ? b : a)
       const letzte = ziele[ziele.length - 1], b = nah.offsetWidth
       const links = Math.max(ziele[0].offsetLeft, Math.min(letzte.offsetLeft + letzte.offsetWidth - b, x - b / 2))
-      const zug = ruhig.matches ? 0 : Math.min(.16, Math.abs(e.clientX - griff.v) / 90); griff.v = e.clientX // dehnt sich beim schnellen Ziehen
-      linse.style.width = b + 'px'; linse.style.transform = `translateX(${links}px) scale(${1 + zug},${1 - zug * .6})`
+      const zug = ruhig.matches ? 0 : Math.min(.16, Math.abs(e.clientX - griff.v) / 90), neigung = ruhig.matches ? 0 : Math.max(-14, Math.min(14, (griff.v - e.clientX) * 1.300)); griff.v = e.clientX // dehnt sich beim schnellen Ziehen
+      linse.style.width = b + 'px'; linse.style.transform = `translateX(${links}px) scale(${1 + zug},${1 - zug * .6}) skewX(${neigung}deg)` // lehnt sich beim Ziehen in die Kurve
       if (nah !== unter) { markiere(nah); navigator.vibrate?.(8) }
     })
     const ende = (e, abbruch) => {

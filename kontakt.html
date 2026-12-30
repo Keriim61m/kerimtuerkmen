@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f4f7">
 <title>Kerim Türkmen | Kontakt und über mich</title>
-<meta name="version" content="bd883bd3">
+<meta name="version" content="cd98690f">
 <meta name="description" content="Kerim Türkmen per E-Mail oder LinkedIn kontaktieren und mehr über ihn erfahren.">
 <meta property="og:title" content="Kerim Türkmen | Kontakt und über mich">
 <meta property="og:description" content="Kerim Türkmen per E-Mail oder LinkedIn kontaktieren und mehr über ihn erfahren.">
@@ -14,12 +15,13 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_CH">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/tokens.css?v=1d95d483">
 <link rel="stylesheet" href="css/base.css?v=bbc07879">
-<link rel="stylesheet" href="css/components.css?v=1e6d56a2">
-<link rel="stylesheet" href="css/seiten.css?v=cd3c1d64">
-<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('kt.dark')==='1')document.documentElement.classList.add('dark')}catch{}try{const l=new URLSearchParams(location.search).get('lang');if(l==='en'||l==='de')localStorage.setItem('kt.sprache',l);if((l||localStorage.getItem('kt.sprache'))==='en'){const h=document.documentElement;h.lang='en';h.classList.add('warte-en');setTimeout(()=>h.classList.remove('warte-en'),2500)}}catch{}</script>
+<link rel="stylesheet" href="css/components.css?v=0945e697">
+<link rel="stylesheet" href="css/seiten.css?v=d30ca25e">
+<script>document.documentElement.classList.add('js');{let w=null;try{w=localStorage.getItem('kt.dark')}catch{}if(w===null?matchMedia('(prefers-color-scheme: dark)').matches:w==='1')document.documentElement.classList.add('dark')}try{const l=new URLSearchParams(location.search).get('lang');if(l==='en'||l==='de')localStorage.setItem('kt.sprache',l);if((l||localStorage.getItem('kt.sprache'))==='en'){const h=document.documentElement;h.lang='en';h.classList.add('warte-en');setTimeout(()=>h.classList.remove('warte-en'),2500)}}catch{}</script>
 </head>
 <body data-seite="kontakt">
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -30,7 +32,7 @@
 <a class="marke" href="index.html"><svg viewBox="0 0 28 26" aria-hidden="true"><path d="M1 2h7v9L17 2h9L15 13l11 11h-9l-9-9v9H1z"/><circle cx="24" cy="13" r="3" opacity=".4"/></svg><span>Kerim Türkmen<small>IT Support &amp; Smart Home</small></span></a>
 <div class="links"><a href="index.html">Startseite</a><a href="projekte.html">Projekte</a><a href="kenntnisse.html">Kenntnisse</a><a href="werdegang.html">Werdegang</a></div>
 <button class="sprache" id="sprache" type="button" lang="en" aria-label="Switch to English">EN</button>
-<button class="thema" id="thema" aria-label="Dunkles Design"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+<button class="thema" id="thema" aria-label="Dunkles Design"><svg class="gestalt" viewBox="0 0 24 24" aria-hidden="true"><mask id="thema-maske"><rect width="24" height="24" fill="#fff"/><circle class="biss" cx="12" cy="12" r="7.500" fill="#000"/></mask><g mask="url(#thema-maske)"><circle class="kern" cx="12" cy="12" r="9"/></g><path class="strahlen" d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg></button>
 <a class="btn btn--klein" href="kontakt.html" aria-current="page">Kontakt</a>
 <a class="btn btn--klein btn--haupt btn--linkedin" href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">LinkedIn<svg class="pfeil" viewBox="0 0 16 16" aria-hidden="true"><g><path class="schaft" d="M3 8h8"/><path class="arm oben" d="M7 4l4 4"/><path class="arm unten" d="M7 12l4-4"/></g></svg></a>
 </nav>
@@ -40,7 +42,7 @@
 <main id="inhalt" class="wrap">
 
 <section class="kontakt">
-<img src="img/kerim.jpg" width="600" height="600" alt="Kerim Türkmen" data-reveal>
+<span class="k-foto"><img src="img/kerim.jpg" width="600" height="600" alt="Kerim Türkmen"></span>
 <div>
 <h1 data-reveal>Kontakt</h1>
 <p data-reveal><strong>Kerim Türkmen</strong>, IT Support Engineer bei FBS Informatik, aus Lenzburg im Aargau.</p>
@@ -72,6 +74,6 @@
 </section>
 <div class="unten"><span>© 2026 Kerim Türkmen. Alle Rechte vorbehalten.</span><a href="https://www.linkedin.com/in/kerimt%C3%BCrkmen/">Kontakt auf LinkedIn ↗</a></div>
 </footer>
-<script src="js/en.js?v=4bc7d718"></script><script src="js/uebergaenge.js?v=dd0ed9de"></script><script src="js/site.js?v=96c66783"></script>
+<script src="js/en.js?v=07fcc3db"></script><script src="js/uebergaenge.js?v=dd0ed9de"></script><script src="js/site.js?v=66b4617b"></script>
 </body>
 </html>

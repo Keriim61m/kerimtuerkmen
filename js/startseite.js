@@ -39,6 +39,19 @@ function karten(i) {
   raster.innerHTML = gruppen[i].map(([art, href, titel, text, szene], k) =>
     `<a class="feld ${art}" href="${href}" style="--i:${k}"><span aria-hidden="true">${szene}</span><span class="f-pfeil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></span><span class="f-text"><h3>${titel}</h3><p>${text}</p></span></a>`).join('')
 }
+// Tickets stapeln sich: das neue kommt nach vorn, die älteren werden kleiner und blasser
+if (raster && !ruhig.matches) {
+  let vorn = 0
+  setInterval(() => {
+    const alle = $$('.s-tickets span', raster); if (!alle.length || document.hidden) return
+    const vorderes = alle.find(t => t.dataset.platz === '0') || alle[0]
+    if (!vorderes.dataset.platz) { alle.forEach((t, i) => { t.dataset.platz = i }); vorn = 0; return }
+    if (!vorderes.classList.contains('geloest')) return vorderes.classList.add('geloest')
+    vorn = (vorn + alle.length - 1) % alle.length
+    const neu = alle[vorn]; neu.classList.remove('geloest'); neu.classList.add('kommt'); void neu.offsetWidth
+    alle.forEach((t, i) => { t.dataset.platz = (i - vorn + alle.length) % alle.length }); neu.classList.remove('kommt')
+  }, 1500)
+}
 if (raster) {
   karten(0)
   const kopf = $('#alltag-tabs'), satz = $('#alltag-satz')
@@ -87,18 +100,30 @@ if (hilfe) {
     ['Ich habe mein Passwort vergessen …', 'Kein Stress. Ich prüfe kurz, ob du es wirklich bist, und setze es zurück. Das neue wählst nur du.'],
     ['Mein Laptop ist mega langsam.', 'Ehrliche Frage: Wann hast du ihn zuletzt neu gestartet? Wenn das nicht hilft, schaue ich, was im Hintergrund alles läuft.']]
   const frage = $('.h-frage', hilfe), antwort = $('.h-antwort p', hilfe), knoepfe = $$('.h-wahl button', hilfe)
+  // Während Kerim überlegt, laufen seine Gedanken zwei Zeilen auf einmal durch
+  const GEDANKEN = [
+    ['Betrifft es nur ein Gerät?', 'Seit wann ist es langsam?', 'Wie stark ist das Signal?', 'Was sagt der Router?'],
+    ['Ist er eingeschaltet?', 'Hängt ein alter Auftrag?', 'Stimmt die Verbindung?', 'Passt der Treiber?'],
+    ['Wer fragt da genau?', 'Welches Konto betrifft es?', 'Ist es nur gesperrt?', 'Zurücksetzen vorbereiten'],
+    ['Wann war der letzte Neustart?', 'Was startet alles mit?', 'Ist der Speicher voll?', 'Laufen gerade Updates?']]
+  // Die Sprechblase wächst weich auf ihre neue Grösse
+  const wachse = tun => {
+    const a = antwort.getBoundingClientRect(); tun(); if (ruhig.matches) return
+    const b = antwort.getBoundingClientRect()
+    antwort.animate([{ width: a.width + 'px', height: a.height + 'px', overflow: 'hidden' }, { width: b.width + 'px', height: b.height + 'px', overflow: 'hidden' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' })
+  }
   const neu = el => { el.classList.remove('neu'); void el.offsetWidth; el.classList.add('neu') }
   let warten = 0, dran = 0
   knoepfe.forEach((b, i) => b.addEventListener('click', () => {
     clearTimeout(warten)
     knoepfe.forEach(k => k.setAttribute('aria-pressed', k === b))
     const nr = ++dran
-    antwort.innerHTML = '<span class="h-tippt" aria-hidden="true"><i></i><i></i><i></i></span>'
+    wachse(() => { antwort.innerHTML = `<span class="h-denkt" aria-hidden="true"><span>${GEDANKEN[i].map(g => `<i>${g}</i>`).join('')}</span></span>` })
     frage.textContent = FAELLE[i][0]; frage.style.visibility = 'hidden'
     UE.flug(b, frage).then(() => { // das Problem fliegt im Bogen in den Chat
       if (nr !== dran) return
       frage.style.visibility = ''; neu(frage)
-      warten = setTimeout(() => { antwort.textContent = FAELLE[i][1]; neu(antwort) }, ruhig.matches ? 0 : 850)
+      warten = setTimeout(() => wachse(() => { antwort.innerHTML = '<span class="h-da"></span>'; antwort.firstChild.textContent = FAELLE[i][1] }), ruhig.matches ? 0 : 1500)
     })
   }))
 }

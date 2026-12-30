@@ -503,15 +503,18 @@ body.app-offen .insel{opacity:0!important;pointer-events:none}
 .feld:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .f-szene{position:absolute;z-index:1;pointer-events:none}
 /* Service Desk: Meldungen werden der Reihe nach gelöst */
-.s-tickets{left:36px;right:36px;top:84px;display:grid;gap:12px}
-.s-tickets span{display:flex;align-items:center;gap:14px;padding:17px 18px;border-radius:20px;background:#fff;color:#17152b;font-weight:600;font-size:17px;box-shadow:0 14px 34px rgb(14 6 60 / .3)}
-.s-tickets span:nth-child(2){margin-left:26px;margin-right:-26px}
-.s-tickets i{flex:none;width:12px;height:12px;border-radius:50%;background:#f0a021}
+.s-tickets{left:36px;right:36px;top:104px;display:grid;padding-top:86px}
+.s-tickets span{grid-area:1/1;display:flex;align-items:center;gap:14px;padding:17px 18px;border-radius:20px;background:#fff;color:#17152b;font-weight:600;font-size:17px;box-shadow:0 14px 34px rgb(14 6 60 / .3);transform-origin:50% 0;transition:transform 620ms cubic-bezier(.22,1.200,.36,1),opacity 420ms ease,background-color 420ms ease}
+.s-tickets span:nth-child(1),.s-tickets [data-platz="0"]{z-index:3;transform:none;opacity:1}
+.s-tickets span:nth-child(2),.s-tickets [data-platz="1"]{z-index:2;transform:translateY(-46px) scale(.93);background:#d6cffb;box-shadow:0 8px 20px rgb(14 6 60 / .22)}
+.s-tickets span:nth-child(3),.s-tickets [data-platz="2"]{z-index:1;transform:translateY(-86px) scale(.86);background:#a499ea;box-shadow:none}
+.s-tickets span[data-platz="0"]{z-index:3;transform:none;opacity:1;background:#fff;box-shadow:0 14px 34px rgb(14 6 60 / .3)}.s-tickets span[data-platz="1"]{z-index:2;transform:translateY(-46px) scale(.93);background:#d6cffb;box-shadow:0 8px 20px rgb(14 6 60 / .22)}.s-tickets span[data-platz="2"]{z-index:1;transform:translateY(-86px) scale(.86);background:#a499ea;box-shadow:none}
+.s-tickets span.kommt{transform:translateY(70px) scale(1.040)!important;opacity:0!important;transition:none}
+.s-tickets i{flex:none;width:12px;height:12px;border-radius:50%;background:#f0a021;transition:background-color 300ms ease}
 .s-tickets em{position:relative;margin-left:auto;font-style:normal;font-size:14px;display:grid;justify-items:end}
-.s-tickets em b{grid-area:1/1;padding:4px 11px;border-radius:99px;background:#fdf0d8;color:#8a5400;font-weight:650}
-.s-tickets em b+b{background:#d8f5e6;color:#0a6b42;opacity:0}
-.s-tickets i,.s-tickets em b{animation:9s ease infinite both;animation-delay:calc(var(--n)*1.6s)}
-.s-tickets i{animation-name:t-punkt}.s-tickets em b:first-child{animation-name:t-neu}.s-tickets em b+b{animation-name:t-ok}
+.s-tickets em b{grid-area:1/1;padding:4px 11px;border-radius:99px;background:#fdf0d8;color:#8a5400;font-weight:650;transition:opacity 260ms ease,scale 360ms var(--ease-bounce)}
+.s-tickets em b+b{background:#d8f5e6;color:#0a6b42;opacity:0;scale:.6}
+.s-tickets .geloest i{background:#16a06a}.s-tickets .geloest em b{opacity:0;scale:.6}.s-tickets .geloest em b+b{opacity:1;scale:1}
 @keyframes t-punkt{0%,14%{background:#f0a021}18%,92%{background:#16a06a}100%{background:#f0a021}}
 @keyframes t-neu{0%,14%{opacity:1;scale:1}18%,92%{opacity:0;scale:.8}100%{opacity:1;scale:1}}
 @keyframes t-ok{0%,14%{opacity:0;scale:.8}18%{opacity:1;scale:1.08}21%,92%{opacity:1;scale:1}100%{opacity:0;scale:.8}}
@@ -543,7 +546,7 @@ body.app-offen .insel{opacity:0!important;pointer-events:none}
 .s-netz text{font:650 13px Figtree,sans-serif;fill:#123a63;text-anchor:middle}.s-netz rect{fill:#fff}
 @media (max-width:900px){.bento{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.feld:first-child{grid-row:auto}.feld:not(:first-child){min-height:250px}}
 @media (max-width:560px){
-  .bento{gap:14px}.feld{border-radius:28px}.feld:first-child{min-height:480px}.feld:first-child .f-text{padding:24px}.s-tickets{left:18px;right:18px;top:78px}.s-tickets span{font-size:15px;padding:14px}.s-tickets span:nth-child(2){margin:0 -8px 0 8px}
+  .bento{gap:14px}.feld{border-radius:28px}.feld:first-child{min-height:480px}.feld:first-child .f-text{padding:24px}.s-tickets{left:18px;right:18px;top:92px}.s-tickets span{font-size:15px;padding:14px}
   .feld:not(:first-child){min-height:330px}.feld:not(:first-child) .f-text{width:100%;padding:24px}
   .s-geraete,.s-tasten,.s-laufwerk,.s-netz{right:auto;left:24px;top:26px;translate:none}.s-netz{width:230px}.s-haus{left:-6%;right:-10%;top:76px}
 }
@@ -633,3 +636,47 @@ html[lang=en] .mail-kopie{width:102px}
 @media (max-width:420px){.mail{width:100%;padding-left:16px}.mail a{flex:1;font-size:clamp(13.500px,4.050vw,16px)}.mail a svg{display:none}.mail-kopie,html[lang=en] .mail-kopie{width:102px;margin-left:8px;padding:0 10px 0 12px;font-size:14px}}
 @media (max-width:345px){.mail-kopie,html[lang=en] .mail-kopie{width:44px;padding:0;justify-content:center}.mail-kopie > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (prefers-reduced-motion:reduce){.mail,.mail a,.mail-kopie,.k-bild svg,.k-bild path{transition:none!important}}
+
+/* ================= Design-Regeln aus den Videos ================= */
+/* Ecken mit gleichem Mittelpunkt: innen = aussen minus Rand minus Abstand */
+.hs-dock{border-radius:17px}
+.hs-suche{border-radius:23px}
+/* Zeilenlänge höchstens rund 70 Zeichen */
+.projekt .text p,.arbeitsweise p,.kontakt ~ * p,#stationen p,.text > p{max-width:34em}
+/* Aufklappen */
+.klapp{margin-top:12px}
+.klapp > button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-height:44px;font:650 16px Figtree,sans-serif;color:var(--fg);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.klapp > button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.klapp svg{width:20px;fill:none;stroke:var(--accent);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+.klapp path{transform-origin:12px 12.500px;transition:transform 380ms cubic-bezier(.3,1.300,.5,1)}
+.klapp [aria-expanded=true] path{transform:scaleY(-1)}
+.js .klapp-feld{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 380ms var(--ease-smooth-out),opacity 220ms ease}
+.klapp-feld > div{overflow:hidden;min-height:0}.klapp-feld p{margin:0 0 6px!important}
+.js .klapp [aria-expanded=true] + .klapp-feld{grid-template-rows:1fr;opacity:1}
+.klapp + .chips{margin-top:12px}
+/* Gedanken im Support-Chat */
+.h-denkt{display:block;height:3em;overflow:hidden;color:var(--sub);-webkit-mask:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.h-denkt > span{display:block;animation:denken 1500ms cubic-bezier(.5,0,.2,1) both}
+.h-denkt i{display:block;height:1.500em;font-style:normal;white-space:nowrap}
+@keyframes denken{0%,46%{transform:none}64%,100%{transform:translateY(-3em)}}
+.h-da{animation:h-da 380ms ease both}@keyframes h-da{from{opacity:0;filter:blur(4px)}}
+/* Zahl am App-Icon springt schräg aus der Ecke */
+.hs-flaeche .app{position:relative}
+.offen-zahl{position:absolute;z-index:2;top:-7px;left:calc(50% + 17px);min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#e5223f;color:#fff;font:700 13px/22px Figtree,sans-serif;text-align:center;font-variant-numeric:tabular-nums;opacity:0;transform:translate(-12px,12px) scale(.2);transition:opacity 140ms ease,transform 480ms cubic-bezier(.3,1.700,.5,1)}
+.homescreen.da .offen-zahl{opacity:1;transform:none;transition-delay:1500ms}
+.homescreen .offen-zahl.leer{opacity:0;transform:translate(-12px,12px) scale(.2);transition-delay:0s}
+.homescreen.sucht .offen-zahl{opacity:0;transition-delay:0s}
+/* Icons ziehen */
+.app.gezogen{z-index:7}.app.gezogen .kachel{transition:scale 200ms ease;animation:none!important}
+.app.in-hand{cursor:grabbing}.app.in-hand .kachel{scale:1.140}
+.hs-dock{transition:border-color 200ms ease,box-shadow 200ms ease}
+.hs-dock.nimmt{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+/* Foto aus Punkten */
+.k-foto{position:relative;display:block}.k-foto img{display:block}
+.k-foto canvas{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);border-radius:31px;pointer-events:none}
+@media (max-width:900px){.k-foto{width:160px}}
+.technik.haus{view-transition-name:haus}
+/* Hintergründe weniger flach: feines Korn auf den Farbkarten, Bauplan-Raster hinter den Projektbildern */
+.feld::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.3;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .9 .9 .9 0 -.9'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23k)'/%3E%3C/svg%3E")}
+.projekt figure{background:radial-gradient(circle,var(--glow,#827bdf55),transparent 70%),linear-gradient(color-mix(in srgb,var(--accent) 11%,transparent) 1px,transparent 1px) 50% 50%/24px 24px,linear-gradient(90deg,color-mix(in srgb,var(--accent) 11%,transparent) 1px,transparent 1px) 50% 50%/24px 24px,var(--mut)}
+@media (prefers-reduced-motion:reduce){.klapp path,.js .klapp-feld,.offen-zahl,.s-tickets *{transition:none!important}.h-denkt > span,.h-da{animation:none}}

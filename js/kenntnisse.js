@@ -15,6 +15,10 @@ if (liste && ticket) {
   liste.insertAdjacentHTML('beforeend', faelle.map((f, i) =>
     `<button class="fall-btn" aria-pressed="${i === 0}">«${f[0]}»<i>${haekchen}</i></button>`).join(''))
   const geloest = new Set(), uhren = []
+  // Zahl am Matrix42-Icon: so viele Fälle sind noch offen
+  const icon = $$('.hs-flaeche .app').find(b => JSON.parse(b.dataset.app).id === 'matrix42'), zahl = document.createElement('span')
+  zahl.className = 'offen-zahl'; zahl.setAttribute('aria-hidden', 'true'); zahl.textContent = faelle.length; icon?.append(zahl)
+  const zaehle = () => { const n = faelle.length - geloest.size; if (n) UE.rolle(zahl, n, 500); zahl.classList.toggle('leer', !n) }
   const status = $('.t-status', ticket), statusText = $('.t-status span', ticket)
   function setzeStatus(s, text) {
     status.dataset.s = s; UE.morph(statusText, text)
@@ -32,7 +36,7 @@ if (liste && ticket) {
     $$('li', schritte).forEach((li, i) => uhren.push(setTimeout(() => { li.classList.add('da'); schritte.style.setProperty('--linie', (i + 1) / 3) }, takt * (i + 1))))
     uhren.push(setTimeout(() => {
       setzeStatus('geloest', 'Gelöst'); ende.classList.add('da'); haken($('.haken', ende))
-      geloest.add(n); $$('.fall-btn', liste)[n].classList.add('geloest')
+      geloest.add(n); zaehle(); $$('.fall-btn', liste)[n].classList.add('geloest')
       UE.rolle($('#fall-zaehler'), geloest.size === faelle.length ? 'Alle vier Fälle gelöst. Danke fürs Mitmachen!' : `${geloest.size} von ${faelle.length} Fällen gelöst`)
     }, takt * 4))
   }
